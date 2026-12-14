@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <EditText
+            android:id="@+id/etEn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Tiếng Anh (VD: Reliable)" />
+
+        <Button
+            android:id="@+id/btnAutoLookup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginVertical="6dp"
+            android:text="Tra IPA, Hán tự, Pinyin &amp; Nghĩa Việt tự động" />
+
+        <EditText
+            android:id="@+id/etIpa"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Phiên âm IPA (VD: /rɪˈlaɪ.ə.bəl/)" />
+
+        <EditText
+            android:id="@+id/etZh"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Tiếng Trung - Hán tự (VD: 可靠的)" />
+
+        <EditText
+            android:id="@+id/etPinyin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Pinyin (VD: kě kào de)" />
+
+        <EditText
+            android:id="@+id/etVi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Nghĩa tiếng Việt (VD: Đáng tin cậy)" />
+
+        <EditText
+            android:id="@+id/etExEn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Câu ví dụ Tiếng Anh (tùy chọn)" />
+
+        <EditText
+            android:id="@+id/etExZh"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Câu ví dụ Tiếng Trung (tùy chọn)" />
+    </LinearLayout>
+</ScrollView>
