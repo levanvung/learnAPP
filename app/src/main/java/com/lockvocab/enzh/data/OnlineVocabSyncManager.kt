@@ -25,10 +25,6 @@ class OnlineVocabSyncManager(private val repo: VocabRepository) {
     private val enrichExecutor = Executors.newSingleThreadExecutor()
     private val gson = Gson()
 
-    /**
-     * Downloads a built-in open-source pack from GitHub (HSK 2.0/3.0 or Oxford 3000/5000),
-     * merges into local storage, switches active pack filter, and enriches today's deck.
-     */
     fun downloadOpenPackAsync(pack: OpenVocabPack, onComplete: (SyncResult) -> Unit) {
         executor.execute {
             val result = downloadOpenPackBlocking(pack)
@@ -54,9 +50,7 @@ class OnlineVocabSyncManager(private val repo: VocabRepository) {
 
             val (added, updated, total) = repo.mergeOnlineVocab(parsed)
             repo.selectedPackFilter = pack.title
-            // Refresh today's deck so the newly downloaded pack is immediately active
             val todayDeck = repo.refreshTodayDeckForCurrentFilter()
-            // Enrich ONLY today's ~5-9 words immediately (IPA + Vietnamese meaning + Pinyin)
             enrichItemsBlocking(todayDeck.map { it.item })
 
             repo.lastSyncTimeMillis = System.currentTimeMillis()
@@ -74,10 +68,6 @@ class OnlineVocabSyncManager(private val repo: VocabRepository) {
         }
     }
 
-    /**
-     * Enriches any item in today's active deck that is missing IPA, Pinyin, or Vietnamese meaning.
-     * Runs only for the few words shown today (~5-9 words) and caches results permanently offline.
-     */
     fun enrichDeckAsync(entries: List<DailyVocabEntry>, onUpdated: (Boolean) -> Unit) {
         val itemsToCheck = entries.map { it.item }.filter {
             it.ipa.isBlank() || it.vi.isBlank() || it.vi.startsWith("(Đang") || it.pinyin.isBlank()
@@ -100,13 +90,11 @@ class OnlineVocabSyncManager(private val repo: VocabRepository) {
             var newVi = item.vi
             var newExEn = item.exampleEn
 
-            // 1. Offline Pinyin via Android ICU if missing
             if (newPinyin.isBlank() && item.zh.isNotBlank()) {
                 val py = PinyinConverter.toPinyin(item.zh)
                 if (py.isNotBlank()) newPinyin = py
             }
 
-            // 2. IPA & Example via Free Dictionary API (use primary English keyword)
             if (newIpa.isBlank() && item.en.isNotBlank()) {
                 val primaryWord = extractPrimaryEnglishLookupWord(item.en)
                 if (primaryWord.isNotBlank()) {
@@ -116,7 +104,6 @@ class OnlineVocabSyncManager(private val repo: VocabRepository) {
                 }
             }
 
-            // 3. Vietnamese meaning via MyMemory API (mostly needed for HSK packs)
             if (newVi.isBlank() || newVi.startsWith("(Đang")) {
                 val translatedVi = if (item.zh.isNotBlank()) {
                     fetchMyMemoryTranslation(URLEncoder.encode(item.zh, "UTF-8"), "zh-CN|vi")
@@ -148,7 +135,6 @@ class OnlineVocabSyncManager(private val repo: VocabRepository) {
     }
 
     private fun extractPrimaryEnglishLookupWord(enText: String): String {
-        // e.g. "to like; to be fond of" -> "like", "hobby" -> "hobby"
         val firstChunk = enText
             .substringBefore(";")
             .substringBefore(",")
@@ -158,15 +144,10 @@ class OnlineVocabSyncManager(private val repo: VocabRepository) {
             .removePrefix("a ")
             .removePrefix("an ")
             .trim()
-        // Only query Free Dictionary for single-word or short 2-word expressions
-        val words = firstChunk.split(Regex("\s+")).filter { it.matches(Regex("[A-Za-z-]+")) }
+        val words = firstChunk.split(Regex("\\s+")).filter { it.matches(Regex("[A-Za-z-]+")) }
         return if (words.size == 1) words.first() else ""
     }
 
-    /**
-     * Parses drkameleon/complete-hsk-vocabulary JSON:
-     * [{"simplified":"爱好","forms":[{"transcriptions":{"pinyin":"ài hào"},"meanings":["to like; ..."]}]}]
-     */
     private fun parseDrKameleonHsk(jsonText: String, packName: String): List<VocabItem> {
         val root = JsonParser.parseString(jsonText)
         if (!root.isJsonArray) return emptyList()
@@ -180,14 +161,20 @@ class OnlineVocabSyncManager(private val repo: VocabRepository) {
 
             var pinyin = ""
             var enMeaning = ""
-            val forms = obj.getAsJsonArray("forms")
-            if (forms != null && forms.size() > 0) {
+            val formsEl = obj.get("forms")
+            val forms = if (formsEl != null && formsEl.isJsonArray) formsEl.asJsonArray else null
+            if (forms != null && forms.size() > 0 && forms[0].isJsonObject) {
                 val form0 = forms[0].asJsonObject
-                pinyin = form0.getAsJsonObject("transcriptions")?.optStr("pinyin") ?: ""
-                val meanings = form0.getAsJsonArray("meanings")
+                val transEl = form0.get("transcriptions")
+                if (transEl != null && transEl.isJsonObject) {
+                    pinyin = transEl.asJsonObject.optStr("pinyin")
+                }
+                val meaningsEl = form0.get("meanings")
+                val meanings = if (meaningsEl != null && meaningsEl.isJsonArray) meaningsEl.asJsonArray else null
                 if (meanings != null && meanings.size() > 0) {
                     val cleanList = mutableListOf<String>()
                     for (m in meanings) {
+                        if (!m.isJsonPrimitive) continue
                         val s = m.asString.trim()
                         if (s.isNotBlank() && !s.startsWith("CL:") && !s.startsWith("variant of")) {
                             cleanList.add(s)
@@ -195,7 +182,7 @@ class OnlineVocabSyncManager(private val repo: VocabRepository) {
                         if (cleanList.size >= 2) break
                     }
                     enMeaning = cleanList.joinToString("; ")
-                    if (enMeaning.isBlank()) {
+                    if (enMeaning.isBlank() && meanings[0].isJsonPrimitive) {
                         enMeaning = meanings[0].asString.trim()
                     }
                 }
@@ -213,7 +200,7 @@ class OnlineVocabSyncManager(private val repo: VocabRepository) {
                         ipa = "",
                         zh = zh,
                         pinyin = pinyin,
-                        vi = "", // Will be auto-translated for today's active deck
+                        vi = "",
                         exampleEn = if (enMeaning.length > displayEn.length) "EN: $enMeaning" else "",
                         exampleZh = "",
                         pack = packName
@@ -224,10 +211,6 @@ class OnlineVocabSyncManager(private val repo: VocabRepository) {
         return result
     }
 
-    /**
-     * Parses dnizfor/vocabulary-flashcard-dataset data/data.json (Oxford 3000/5000 A1-C1).
-     * Each entry has: word, mean, type, level, translations (array of {code/lang, translation/text}).
-     */
     private fun parseOxfordDnizfor(
         jsonText: String,
         packName: String,
@@ -236,8 +219,10 @@ class OnlineVocabSyncManager(private val repo: VocabRepository) {
         val root = JsonParser.parseString(jsonText)
         val arr = when {
             root.isJsonArray -> root.asJsonArray
-            root.isJsonObject && root.asJsonObject.has("data") -> root.asJsonObject.getAsJsonArray("data")
-            root.isJsonObject && root.asJsonObject.has("items") -> root.asJsonObject.getAsJsonArray("items")
+            root.isJsonObject && root.asJsonObject.get("data")?.isJsonArray == true ->
+                root.asJsonObject.getAsJsonArray("data")
+            root.isJsonObject && root.asJsonObject.get("items")?.isJsonArray == true ->
+                root.asJsonObject.getAsJsonArray("items")
             else -> return emptyList()
         }
 
@@ -257,7 +242,7 @@ class OnlineVocabSyncManager(private val repo: VocabRepository) {
             var vi = ""
 
             val transEl = obj.get("translations")
-            if (transEl != null) {
+            if (transEl != null && !transEl.isJsonNull) {
                 when {
                     transEl.isJsonArray -> {
                         for (t in transEl.asJsonArray) {
@@ -285,7 +270,7 @@ class OnlineVocabSyncManager(private val repo: VocabRepository) {
                     VocabItem(
                         id = idx + 1,
                         en = en.replaceFirstChar { it.uppercase() },
-                        ipa = "", // Auto-enriched for today's active deck via Free Dictionary API
+                        ipa = "",
                         zh = zh.ifBlank { "—" },
                         pinyin = pinyin,
                         vi = vi.ifBlank { "" },
@@ -319,7 +304,6 @@ class OnlineVocabSyncManager(private val repo: VocabRepository) {
                 break
             }
         }
-        // Fallback if schema uses a single { "zh-CN": "..." } object inside array
         if (code.isBlank() && tObj.size() == 1) {
             val entry = tObj.entrySet().first()
             code = entry.key
@@ -382,11 +366,11 @@ class OnlineVocabSyncManager(private val repo: VocabRepository) {
     }
 
     fun normalizeSourceUrl(url: String): String {
-        val sheetRegex = Regex("https://docs\.google\.com/spreadsheets/d/([a-zA-Z0-9-_]+)")
+        val sheetRegex = Regex("https://docs\\.google\\.com/spreadsheets/d/([a-zA-Z0-9-_]+)")
         val match = sheetRegex.find(url)
         if (match != null && !url.contains("output=csv") && !url.contains("format=csv")) {
             val sheetId = match.groupValues[1]
-            val gidMatch = Regex("[#&?]gid=(\d+)").find(url)
+            val gidMatch = Regex("[#&?]gid=(\\d+)").find(url)
             val gidParam = if (gidMatch != null) "&gid=${gidMatch.groupValues[1]}" else ""
             return "https://docs.google.com/spreadsheets/d/$sheetId/export?format=csv$gidParam"
         }
@@ -406,7 +390,7 @@ class OnlineVocabSyncManager(private val repo: VocabRepository) {
                 connectTimeout = 15000
                 readTimeout = 20000
                 instanceFollowRedirects = true
-                setRequestProperty("User-Agent", "LockVocabENZH/3.0 (Android)")
+                setRequestProperty("User-Agent", "LockVocabENZH/3.1 (Android)")
                 setRequestProperty("Accept", "application/json, text/csv, text/plain, */*")
             }
             val code = conn.responseCode
@@ -427,7 +411,7 @@ class OnlineVocabSyncManager(private val repo: VocabRepository) {
                 it.readText()
             }
             conn.disconnect()
-            return text.removePrefix("﻿")
+            return text.removePrefix("\uFEFF")
         }
         throw IllegalStateException("Quá nhiều lần chuyển hướng HTTP.")
     }
@@ -436,8 +420,10 @@ class OnlineVocabSyncManager(private val repo: VocabRepository) {
         val root = JsonParser.parseString(jsonText)
         val arrayElement = when {
             root.isJsonArray -> root.asJsonArray
-            root.isJsonObject && root.asJsonObject.has("items") -> root.asJsonObject.getAsJsonArray("items")
-            root.isJsonObject && root.asJsonObject.has("vocab") -> root.asJsonObject.getAsJsonArray("vocab")
+            root.isJsonObject && root.asJsonObject.get("items")?.isJsonArray == true ->
+                root.asJsonObject.getAsJsonArray("items")
+            root.isJsonObject && root.asJsonObject.get("vocab")?.isJsonArray == true ->
+                root.asJsonObject.getAsJsonArray("vocab")
             else -> return emptyList()
         }
         val type = object : TypeToken<List<VocabItem>>() {}.type
@@ -534,16 +520,14 @@ class OnlineVocabSyncManager(private val repo: VocabRepository) {
                         currentRow.add(field.toString())
                         field.setLength(0)
                     }
-                    '' -> {
-                        if (i + 1 < input.length && input[i + 1] == '
-') i++
+                    '\r' -> {
+                        if (i + 1 < input.length && input[i + 1] == '\n') i++
                         currentRow.add(field.toString())
                         field.setLength(0)
                         if (currentRow.any { it.isNotBlank() }) rows.add(currentRow.toList())
                         currentRow.clear()
                     }
-                    '
-' -> {
+                    '\n' -> {
                         currentRow.add(field.toString())
                         field.setLength(0)
                         if (currentRow.any { it.isNotBlank() }) rows.add(currentRow.toList())
@@ -587,12 +571,14 @@ class OnlineVocabSyncManager(private val repo: VocabRepository) {
             val encoded = URLEncoder.encode(word.lowercase(), "UTF-8")
             val dictJson = httpGetWithRedirects("https://api.dictionaryapi.dev/api/v2/entries/en/$encoded")
             val arr = JsonParser.parseString(dictJson).asJsonArray
-            if (arr.size() == 0) return "" to ""
+            if (arr.size() == 0 || !arr[0].isJsonObject) return "" to ""
 
             val entry = arr[0].asJsonObject
             var ipa = entry.optStr("phonetic")
-            if (ipa.isBlank() && entry.has("phonetics")) {
-                for (p in entry.getAsJsonArray("phonetics")) {
+            val phoneticsEl = entry.get("phonetics")
+            if (ipa.isBlank() && phoneticsEl != null && phoneticsEl.isJsonArray) {
+                for (p in phoneticsEl.asJsonArray) {
+                    if (!p.isJsonObject) continue
                     val txt = p.asJsonObject.optStr("text")
                     if (txt.isNotBlank()) {
                         ipa = txt
@@ -601,10 +587,14 @@ class OnlineVocabSyncManager(private val repo: VocabRepository) {
                 }
             }
             var exEn = ""
-            if (entry.has("meanings")) {
-                outer@ for (m in entry.getAsJsonArray("meanings")) {
-                    val defs = m.asJsonObject.getAsJsonArray("definitions") ?: continue
-                    for (d in defs) {
+            val meaningsEl = entry.get("meanings")
+            if (meaningsEl != null && meaningsEl.isJsonArray) {
+                outer@ for (m in meaningsEl.asJsonArray) {
+                    if (!m.isJsonObject) continue
+                    val defsEl = m.asJsonObject.get("definitions")
+                    if (defsEl == null || !defsEl.isJsonArray) continue
+                    for (d in defsEl.asJsonArray) {
+                        if (!d.isJsonObject) continue
                         val ex = d.asJsonObject.optStr("example")
                         if (ex.isNotBlank()) {
                             exEn = ex
@@ -625,8 +615,12 @@ class OnlineVocabSyncManager(private val repo: VocabRepository) {
                 "https://api.mymemory.translated.net/get?q=$encodedText&langpair=$langPair"
             )
             val root = JsonParser.parseString(json).asJsonObject
-            val translated = root.getAsJsonObject("responseData")?.optStr("translatedText") ?: ""
-            // Guard against rate-limit warning messages returned as translation text
+            val respData = root.get("responseData")
+            val translated = if (respData != null && respData.isJsonObject) {
+                respData.asJsonObject.optStr("translatedText")
+            } else {
+                ""
+            }
             if (translated.uppercase().contains("MYMEMORY WARNING")) "" else translated
         } catch (_: Exception) {
             ""

@@ -196,9 +196,6 @@ class VocabRepository(private val context: Context) {
         return item
     }
 
-    /**
-     * Re-picks today's deck using the newly selected pack filter (e.g., right after downloading HSK 3.0 or Oxford B2).
-     */
     fun refreshTodayDeckForCurrentFilter(): List<DailyVocabEntry> {
         prefs.edit().remove(KEY_ACTIVE_DATE).apply()
         return getTodayDeck(forceSimulateNextDay = false)
@@ -244,14 +241,12 @@ class VocabRepository(private val context: Context) {
             today
         }
 
-        // 1. Pick today's new words (locked for 24h)
         val unseen = filteredPool.filter { it.firstShownDate == null }
         val chosenNew = unseen.shuffled(Random(System.currentTimeMillis())).take(dailyNewCount)
         chosenNew.forEach { item ->
             item.firstShownDate = effectiveDate
         }
 
-        // 2. Pick random review words from previous days
         val reviewPool = filteredPool.filter {
             it.firstShownDate != null && it.firstShownDate != effectiveDate
         }

@@ -263,7 +263,6 @@ class MainActivity : AppCompatActivity() {
         binding.etDailyNewCount.setText(repo.dailyNewCount.toString())
         binding.etDailyReviewCount.setText(repo.dailyReviewCount.toString())
 
-        // Update Pack Filter Spinner
         isUpdatingSpinner = true
         val packNames = repo.getAvailablePackNames()
         val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, packNames)
@@ -287,32 +286,25 @@ class MainActivity : AppCompatActivity() {
         val todayRev = deck.filter { it.tag == DisplayTag.RANDOM_REVIEW }
 
         val sb = StringBuilder()
-        sb.append("📌 TỪ HÔM NAY (duy trì 24h):
-")
+        sb.append("📌 TỪ HÔM NAY (duy trì 24h):\n")
         if (todayNew.isEmpty()) {
-            sb.append("  (Đã học hết kho từ mới — hãy tải thêm gói HSK / Oxford ở trên!)
-")
+            sb.append("  (Đã học hết kho từ mới — hãy tải thêm gói HSK / Oxford ở trên!)\n")
         } else {
             todayNew.forEach {
                 val ipaTxt = if (it.item.ipa.isNotBlank()) " ${it.item.ipa}" else ""
                 val pyTxt = if (it.item.pinyin.isNotBlank()) " (${it.item.pinyin})" else ""
                 val viTxt = it.item.vi.ifBlank { "(đang tự dịch...)" }
-                sb.append("• ${it.item.en}$ipaTxt — ${it.item.zh}$pyTxt: $viTxt
-")
+                sb.append("• ${it.item.en}$ipaTxt — ${it.item.zh}$pyTxt: $viTxt\n")
             }
         }
 
-        sb.append("
-🔁 ÔN TẬP NGẪU NHIÊN TỪ CÁC NGÀY TRƯỚC:
-")
+        sb.append("\n🔁 ÔN TẬP NGẪU NHIÊN TỪ CÁC NGÀY TRƯỚC:\n")
         if (todayRev.isEmpty()) {
-            sb.append("  (Chưa có từ ngày trước — ngày mai sẽ tự động xuất hiện ngẫu nhiên)
-")
+            sb.append("  (Chưa có từ ngày trước — ngày mai sẽ tự động xuất hiện ngẫu nhiên)\n")
         } else {
             todayRev.forEach {
                 val pyTxt = if (it.item.pinyin.isNotBlank()) " (${it.item.pinyin})" else ""
-                sb.append("• ${it.item.en} — ${it.item.zh}$pyTxt: ${it.item.vi}
-")
+                sb.append("• ${it.item.en} — ${it.item.zh}$pyTxt: ${it.item.vi}\n")
             }
         }
         binding.tvTodaySummary.text = sb.toString().trim()

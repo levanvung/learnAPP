@@ -48,7 +48,6 @@ class LockScreenService : Service() {
                     if (repo.shouldAutoSyncNow()) {
                         syncManager.syncFromUrlAsync(repo.onlineSourceUrl) { }
                     }
-                    // Proactively enrich today's deck in background when screen turns off
                     val todayDeck = repo.getTodayDeck()
                     syncManager.enrichDeckAsync(todayDeck) { }
                     launchLockScreenOverlay(context)

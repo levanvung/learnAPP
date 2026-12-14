@@ -95,7 +95,6 @@ class LockScreenActivity : AppCompatActivity() {
         renderCurrentCard()
         renderFullList()
 
-        // Silently fetch missing IPA / Vietnamese meaning for today's words and cache permanently
         syncManager.enrichDeckAsync(deck) { changed ->
             if (changed) {
                 runOnUiThread {
@@ -156,6 +155,7 @@ class LockScreenActivity : AppCompatActivity() {
 
         binding.btnDismissLayer.setOnClickListener {
             finish()
+            @Suppress("DEPRECATION")
             overridePendingTransition(0, 0)
         }
     }
@@ -205,8 +205,7 @@ class LockScreenActivity : AppCompatActivity() {
             val subPy = entry.item.pinyin.ifBlank { "" }
             val phonLine = listOf(subIpa, subPy).filter { it.isNotBlank() }.joinToString("  |  ")
             val viLine = entry.item.vi.ifBlank { "(Đang tải nghĩa Việt...)" }
-            tvSub.text = if (phonLine.isNotBlank()) "$phonLine
-$viLine" else viLine
+            tvSub.text = if (phonLine.isNotBlank()) "$phonLine\n$viLine" else viLine
 
             btnRowEn.setOnClickListener { tts.speakEnglish(entry.item.en, slow = slowMode) }
             btnRowZh.setOnClickListener { tts.speakChinese(entry.item.zh, slow = slowMode) }

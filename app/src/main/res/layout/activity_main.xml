@@ -15,7 +15,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="LockVocab Anh - Trung (v3)"
+            android:text="LockVocab Anh - Trung (v3.1)"
             android:textColor="@color/text_primary"
             android:textSize="22sp"
             android:textStyle="bold" />
@@ -29,7 +29,6 @@
             android:textColor="@color/accent_cyan"
             android:textSize="13sp" />
 
-        <!-- Main Toggle Card -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -67,7 +66,6 @@
                 android:layout_height="wrap_content" />
         </LinearLayout>
 
-        <!-- Quick Actions -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -91,7 +89,6 @@
                 android:text="+ Thêm / Tra từ" />
         </LinearLayout>
 
-        <!-- Active Pack Filter -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -117,7 +114,6 @@
                 android:padding="8dp" />
         </LinearLayout>
 
-        <!-- Built-in Open-Source Packs (1-Tap Download from GitHub) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -159,7 +155,6 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <!-- Custom Google Sheets / JSON URL Sync (Optional) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -214,7 +209,6 @@
                 android:text="Đồng bộ Link (Google Sheets / JSON)" />
         </LinearLayout>
 
-        <!-- Vivo X300 Ultra Required Permissions -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -251,7 +245,6 @@
                 android:text="3. Tắt tối ưu pin (Không hạn chế nền)" />
         </LinearLayout>
 
-        <!-- Daily Quota Settings -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -321,7 +314,6 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Today's Active Deck Summary -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
