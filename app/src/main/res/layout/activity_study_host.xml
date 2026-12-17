@@ -9,8 +9,58 @@
         android:layout_height="match_parent"
         android:visibility="gone"
         android:importantForAccessibility="no" />
-    <FrameLayout
+    <LinearLayout
         android:id="@+id/rootContainer"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center_horizontal">
+        <!-- This host is used only for practice and when Android hides the OEM keyguard.
+             The native floating card never adds its own clock. -->
+        <LinearLayout
+            android:id="@+id/clockArea"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="7"
+            android:gravity="center"
+            android:orientation="vertical">
+            <TextClock
+                android:id="@+id/systemDate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="#F8FFFFFF"
+                android:textSize="17sp"
+                android:shadowColor="#810A1621"
+                android:shadowRadius="10"
+                android:includeFontPadding="false"
+                android:singleLine="true" />
+            <TextClock
+                android:id="@+id/systemTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="-0.055"
+                android:textColor="#F8FFFFFF"
+                android:textSize="78sp"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="26sp"
+                android:autoSizeMaxTextSize="84sp"
+                android:autoSizeStepGranularity="2sp"
+                android:paddingHorizontal="22dp"
+                android:includeFontPadding="false"
+                android:shadowColor="#69051223"
+                android:shadowRadius="18"
+                android:maxLines="1" />
+        </LinearLayout>
+        <FrameLayout
+            android:id="@+id/cardSlot"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="3" />
+    </LinearLayout>
 </FrameLayout>

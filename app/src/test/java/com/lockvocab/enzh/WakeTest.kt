@@ -62,9 +62,11 @@ class WakeTest {
         wake()
         val dialog = ShadowDialog.getLatestDialog() as StudyWindow
         assertTrue(dialog.isShowing)
-        dialog.onWindowFocusChanged(true)
+        // The keyguard keeps focus. A visible card must not start a second window.
+        assertNull(dialog.findViewById<View>(R.id.systemTime))
         main.idleFor(Duration.ofMillis(750))
         assertTrue(dialog.presented)
+        assertNull(shadowOf(app).nextStartedActivity)
         val p = dialog.window!!.attributes
         assertEquals(LayoutParams.TYPE_APPLICATION_OVERLAY, p.type)
         assertEquals(0, p.flags and LayoutParams.FLAG_DIM_BEHIND)
@@ -72,6 +74,10 @@ class WakeTest {
         assertTrue(p.flags and LayoutParams.FLAG_NOT_FOCUSABLE != 0)
         assertTrue("width = ${p.width} / ${app.resources.displayMetrics.widthPixels}", p.width in 1 until app.resources.displayMetrics.widthPixels)
         assertTrue("height = ${p.height} / ${app.resources.displayMetrics.heightPixels}", p.height in 1 until app.resources.displayMetrics.heightPixels)
+        val height = app.resources.displayMetrics.heightPixels
+        val top = (height - p.height) / 2 + p.y
+        assertTrue(top >= height * .32f)
+        assertTrue(height - top - p.height >= height * .13f)
         assertTrue(dialog.findViewById<TextView>(R.id.tvEnglish).text.isNotEmpty())
         receive(Intent.ACTION_SCREEN_ON)
         assertSame(dialog, ShadowDialog.getLatestDialog())

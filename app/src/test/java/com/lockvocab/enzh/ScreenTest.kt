@@ -41,7 +41,7 @@ class ScreenTest {
         root.draw(Canvas(image))
         if (file == "lock") {
             // Transparent above and below the glass, translucent behind the words.
-            assertEquals(0, android.graphics.Color.alpha(image.getPixel(width/2, height/10)))
+            assertEquals(0, android.graphics.Color.alpha(image.getPixel(width/20, height/10)))
             assertEquals(0, android.graphics.Color.alpha(image.getPixel(width/2, height-1)))
             assertTrue(android.graphics.Color.alpha(image.getPixel(width/20, height/2)) in 1..254)
             assertFalse(activity.findViewById<View>(R.id.tide).isShown)
@@ -98,6 +98,41 @@ class ScreenTest {
             val touch = MotionEvent.obtain(0, i * 80L, action, 155 * dp, y * dp, 0)
             activity.dispatchTouchEvent(touch)
             touch.recycle()
+        }
+    }
+
+    @Test fun compatibilityClockFollowsPhoneAndLeavesRoomForStudy() {
+        val resolver = RuntimeEnvironment.getApplication().contentResolver
+        val key = android.provider.Settings.System.TIME_12_24
+        val original = android.provider.Settings.System.getString(resolver, key)
+        try {
+            for (format in listOf("12", "24")) {
+                android.provider.Settings.System.putString(resolver, key, format)
+                val controller = Robolectric.buildActivity(LockScreenActivity::class.java).setup()
+                val activity = controller.get()
+                render(activity, "time$format")
+                val time = activity.findViewById<android.widget.TextClock>(R.id.systemTime)
+                val date = activity.findViewById<android.widget.TextClock>(R.id.systemDate)
+                assertEquals(format == "24", time.is24HourModeEnabled)
+                assertTrue(time.text.isNotBlank() && date.text.isNotBlank())
+                val slot = activity.findViewById<View>(R.id.cardSlot)
+                assertTrue(time.bottom <= slot.top)
+                assertTrue(slot.height > 0)
+                controller.pause().stop().destroy()
+            }
+        } finally {
+            android.provider.Settings.System.putString(resolver, key, original)
+        }
+    }
+
+    @Test fun noUnneededPowerOrPrivateDataPermissions() {
+        val app = RuntimeEnvironment.getApplication()
+        val permissions = app.packageManager.getPackageInfo(app.packageName,
+            android.content.pm.PackageManager.GET_PERMISSIONS).requestedPermissions.orEmpty().toSet()
+        assertTrue(android.Manifest.permission.SYSTEM_ALERT_WINDOW in permissions)
+        for (name in listOf("WAKE_LOCK", "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS", "READ_SMS",
+                "READ_CONTACTS", "ACCESS_FINE_LOCATION", "RECORD_AUDIO", "CAMERA")) {
+            assertFalse(name, "android.permission.$name" in permissions)
         }
     }
 

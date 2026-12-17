@@ -5,7 +5,8 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:paddingHorizontal="16dp"
-    android:paddingVertical="10dp">
+    android:paddingTop="13dp"
+    android:paddingBottom="11dp">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -23,25 +24,32 @@
             android:layout_width="0dp"
             android:layout_height="1dp"
             android:layout_weight="1" />
-        <TextView
-            style="@style/Action"
-            android:id="@+id/btnSlowToggle"
-            android:layout_width="48dp"
-            android:paddingHorizontal="0dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Đổi tốc độ phát âm" />
-        <ImageButton
-            style="@style/Round"
-            android:id="@+id/btnNotifications"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Xem thông báo trên màn hình khóa"
-            android:src="@drawable/ic_bell" />
-        <ImageButton
-            style="@style/Round"
-            android:id="@+id/btnToggleMode"
-            android:contentDescription="Danh sách"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_rows" />
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:gravity="center_vertical"
+            android:padding="0dp"
+            android:background="@drawable/bg_glass_tools">
+            <TextView
+                style="@style/Action"
+                android:id="@+id/btnSlowToggle"
+                android:layout_width="48dp"
+                android:paddingHorizontal="0dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Đổi tốc độ phát âm" />
+            <ImageButton
+                style="@style/Round"
+                android:id="@+id/btnNotifications"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Xem thông báo trên màn hình khóa"
+                android:src="@drawable/ic_bell" />
+            <ImageButton
+                style="@style/Round"
+                android:id="@+id/btnToggleMode"
+                android:contentDescription="Danh sách"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_rows" />
+        </LinearLayout>
     </LinearLayout>
     <FrameLayout
         android:layout_width="match_parent"
@@ -52,7 +60,7 @@
             android:layout_height="match_parent"
             android:id="@+id/cardModeContainer"
             android:fillViewport="true"
-            android:scrollbars="vertical">
+            android:scrollbars="none">
           <LinearLayout
               android:id="@+id/vocabCard"
               android:layout_width="match_parent"
@@ -65,7 +73,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginTop="6dp">
+                android:layout_marginTop="5dp">
               <LinearLayout
                   android:layout_width="0dp"
                   android:layout_height="wrap_content"
@@ -79,6 +87,7 @@
                 <TextView
                     style="@style/Copy.Label"
                     android:id="@+id/tvIpa"
+                    android:textColor="#EEFFFFFF"
                     android:textSize="16sp" />
               </LinearLayout>
               <ImageButton
@@ -86,14 +95,14 @@
                   android:id="@+id/btnSpeakEn"
                   android:src="@drawable/ic_audio"
                   android:contentDescription="Nghe tiếng Anh"
-                  android:tint="@color/accent_cyan" />
+                  android:tint="#F6FFFFFF" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginTop="6dp">
+                android:layout_marginTop="5dp">
               <LinearLayout
                   android:layout_width="0dp"
                   android:layout_height="wrap_content"
@@ -107,6 +116,7 @@
                 <TextView
                     style="@style/Copy.Label"
                     android:id="@+id/tvPinyin"
+                    android:textColor="#EEFFFFFF"
                     android:textSize="16sp" />
               </LinearLayout>
               <ImageButton
@@ -114,7 +124,7 @@
                   android:id="@+id/btnSpeakZh"
                   android:src="@drawable/ic_audio"
                   android:contentDescription="Nghe tiếng Trung"
-                  android:tint="@color/accent_cyan" />
+                  android:tint="#F6FFFFFF" />
             </LinearLayout>
             <View
                 style="@style/Rule" />
@@ -122,7 +132,7 @@
                 style="@style/Copy.Strong"
                 android:id="@+id/tvVietnamese"
                 android:textSize="18sp"
-                android:textColor="@color/accent_cyan"
+                android:textColor="#C2FAFF"
                 android:layout_marginBottom="6dp" />
             <LinearLayout
                 android:layout_width="match_parent"
@@ -201,6 +211,7 @@
             <TextView
                 style="@style/Copy.Label"
                 android:id="@+id/tvProgress"
+                android:textColor="#EEFFFFFF"
                 android:fontFamily="@font/inter_640" />
             <TextView
                 style="@style/Action"

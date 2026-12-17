@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
+import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.WindowManager
@@ -71,11 +72,14 @@ open class LockScreenActivity : AppCompatActivity() {
         card = StudyCard(this, preview, intent.getIntExtra(PREVIEW_INDEX, 0),
             savedInstanceState, hideCard = ::finish, unlock = ::requestUnlock)
         val box = CardBounds(this)
-        host.rootContainer.addView(card.root, FrameLayout.LayoutParams(box.width, box.height, Gravity.CENTER)
-            .apply { topMargin = box.offset })
+        val datePattern = DateFormat.getBestDateTimePattern(resources.configuration.locales[0], "EEEEdMMM")
+        host.systemDate.format12Hour = datePattern
+        host.systemDate.format24Hour = datePattern
+        host.systemDate.isVisible = resources.configuration.screenHeightDp >= 440
+        host.cardSlot.addView(card.root, FrameLayout.LayoutParams(box.width, box.height, Gravity.CENTER))
         pendingSwipe = !preview && savedInstanceState == null && intent.getBooleanExtra(UNLOCK, false)
         // Keep the wallpaper visible without flashing a second card during the handoff.
-        card.root.isVisible = !pendingSwipe
+        host.rootContainer.isVisible = !pendingSwipe
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -98,7 +102,7 @@ open class LockScreenActivity : AppCompatActivity() {
             override fun onDismissSucceeded() = goHome()
             override fun onDismissCancelled() {
                 unlocking = false
-                card.root.isVisible = true
+                findViewById<android.view.View>(com.lockvocab.enzh.R.id.rootContainer).isVisible = true
             }
             override fun onDismissError() {
                 unlocking = false

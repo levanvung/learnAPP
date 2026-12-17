@@ -7,7 +7,6 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.PowerManager
 import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
@@ -153,7 +152,8 @@ class MainActivity : AppCompatActivity() {
             pending != null -> "Đã có phiên bản mới. Nhấn Cài để kiểm tra và cập nhật."
             autoUpdate.isChecked && !packageManager.canRequestPackageInstalls() ->
                 "Chưa có quyền cài ứng dụng. Máy sẽ báo khi có bản mới."
-            else -> "Kiểm tra GitHub khoảng 6 giờ một lần trên mạng không tính phí. Android có thể yêu cầu xác nhận."
+            autoUpdate.isChecked -> "Kiểm tra GitHub khoảng 6 giờ một lần trên mạng không tính phí. Chỉ cài bản LockVocab cùng chữ ký. Android có thể yêu cầu xác nhận."
+            else -> "Đang tắt. Khi bật, app kiểm tra và yêu cầu cài bản mới từ GitHub. Bạn có thể kiểm tra thủ công mà không cấp quyền cài đặt."
         }
     }
 
@@ -276,7 +276,7 @@ class MainActivity : AppCompatActivity() {
             !enabled -> "Bật để học mỗi khi màn hình khóa sáng lên."
             !permission -> "Cần quyền hiển thị trên ứng dụng khác. Chọn LockVocab trong danh sách của máy."
             repo.lockCompatibility -> "Đang dùng chế độ tương thích. Khóa máy rồi bật màn hình để thử."
-            else -> "Khóa máy rồi bật màn hình để thử. Nếu thẻ bị ẩn, vào Cài đặt → Chế độ tương thích Vivo."
+            else -> "Thẻ nằm dưới đồng hồ của máy. Nếu máy chặn thẻ, bật Chế độ tương thích Vivo trong Cài đặt."
         }
     }
 
@@ -344,16 +344,8 @@ class MainActivity : AppCompatActivity() {
         binding.btnOverlayPermission.setOnClickListener { openOverlaySettings() }
 
         binding.btnBatteryUnrestricted.setOnClickListener {
-            val pm = getSystemService(POWER_SERVICE) as PowerManager
-            if (!pm.isIgnoringBatteryOptimizations(packageName)) {
-                @SuppressLint("BatteryLife")
-                val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                    data = Uri.parse("package:$packageName")
-                }
-                startActivity(intent)
-            } else {
-                Toast.makeText(this, "Đã tắt tối ưu pin cho app rồi!", Toast.LENGTH_SHORT).show()
-            }
+            runCatching { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+                .onFailure { binding.btnVivoPermissions.performClick() }
         }
 
         binding.addFromLibrary.setOnClickListener { showAddWordDialog() }

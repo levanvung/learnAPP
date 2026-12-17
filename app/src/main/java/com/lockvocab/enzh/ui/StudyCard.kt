@@ -44,6 +44,13 @@ internal class StudyCard(
         val dp = context.resources.displayMetrics.density
         val width = context.resources.configuration.screenWidthDp
         binding.tvTag.maxWidth = ((width - 216).coerceIn(60, 240) * dp).toInt()
+        // A short shadow separates type from contrasting wallpaper details.
+        with(binding) {
+            listOf(tvEnglish, tvIpa, tvChinese, tvPinyin, tvVietnamese, tvExampleEn, tvExampleZh,
+                tvTag, tvProgress, btnDismissLayer, btnSlowToggle).forEach {
+                it.setShadowLayer(2.3f * dp, 0f, .7f * dp, 0x59101a2e)
+            }
+        }
         setupListeners()
         loadDeck()
     }

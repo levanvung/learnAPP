@@ -409,7 +409,7 @@
                 android:text="Chế độ tương thích Vivo" />
             <TextView
                 style="@style/Copy.Label"
-                android:text="Bật nếu máy ẩn thẻ nổi. App sẽ dùng cửa sổ trong suốt trên nền khóa. Kiểm tra quyền hiển thị khi khóa, mở cửa sổ từ nền và tự khởi động nếu Vivo có các mục này." />
+                android:text="Tắt để giữ đồng hồ và các tiện ích gốc của máy. Nếu Vivo chặn thẻ nổi, bật để dùng cửa sổ trong suốt kèm ngày và giờ theo định dạng của máy." />
             <TextView
                 style="@style/Action"
                 android:id="@+id/btnVivoPermissions"
@@ -423,7 +423,7 @@
             <TextView
                 style="@style/Action"
                 android:id="@+id/btnBatteryUnrestricted"
-                android:text="Cho phép chạy nền"
+                android:text="Cài đặt pin của máy"
                 android:layout_marginTop="10dp" />
           </com.lockvocab.enzh.ui.FrostedPanel>
           <com.lockvocab.enzh.ui.FrostedPanel

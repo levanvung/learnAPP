@@ -4,10 +4,10 @@ Bản Android phát triển từ nhánh `master` tại commit [d6d7ce0](https://
 
 ## Học khi bật màn hình trên Vivo
 
-1. Tải APK từ [GitHub Releases](https://github.com/levanvung/learnAPP/releases/latest). Nếu đã cài bản chính thức 4.0.105, cài đè để giữ dữ liệu. Bản 3.x và bản **LockVocab thử** dùng kho dữ liệu riêng. Tắt công tắc học của bản cũ nếu còn cài.
+1. Tải APK từ [GitHub Releases](https://github.com/levanvung/learnAPP/releases/latest). Có thể cài đè lên bản chính thức 4.0.105 hoặc 4.0.106 để giữ dữ liệu sau khi kiểm tra nguồn tải. Bản 3.x và bản **LockVocab thử** dùng kho dữ liệu riêng. Tắt công tắc học của bản cũ nếu còn cài.
 2. Mở **Hôm nay → Học trên màn hình khóa**. Chọn LockVocab trong danh sách **Hiển thị trên ứng dụng khác** và cấp quyền. Trở lại app để kiểm tra trạng thái bên dưới công tắc. Trên Vivo, kiểm tra thêm quyền hiển thị khi khóa, mở cửa sổ từ nền và tự khởi động nếu có.
-3. Bấm nút nguồn để khóa rồi bật sáng màn hình khi máy vẫn khóa. Thẻ học nổi trên màn hình khóa thật. Máy hỗ trợ làm mờ cửa sổ sẽ có thêm hiệu ứng kính mờ. Phiên bản không hỗ trợ dùng nền trong mờ. Màn hình học trong app dùng hình nền mẫu.
-4. Nếu máy chặn thẻ nổi, bật **Cài đặt → Màn hình khóa → Chế độ tương thích Vivo**. Chế độ này dùng cửa sổ trong suốt trên hình nền do Android cung cấp. Đồng hồ và thông báo hệ thống có thể bị ẩn cho tới khi bạn vuốt xuống trên thẻ. Nếu máy dừng dịch vụ khi tắt màn hình, kiểm tra **Cho phép chạy nền**.
+3. Bấm nút nguồn để khóa rồi bật sáng màn hình khi máy vẫn khóa. Ở chế độ thường, thẻ nổi nằm dưới vùng đồng hồ và chừa khoảng trống cho lối tắt của máy. Viền kính phản sáng theo thao tác chạm. Khi Android cho phép làm mờ cửa sổ, thẻ dùng nền mờ thật. Nếu máy tắt hiệu ứng, thẻ tăng độ đậm để dễ đọc. Màn hình học trong app dùng hình nền mẫu.
+4. Nếu máy chặn thẻ nổi, bật **Cài đặt → Màn hình khóa → Chế độ tương thích Vivo**. Chế độ này có thể che đồng hồ và tiện ích gốc. App sẽ dùng đồng hồ Android theo ngôn ngữ, múi giờ và định dạng 12/24 giờ của máy. Vuốt xuống trên thẻ để xem màn hình khóa gốc. Nếu máy dừng dịch vụ khi tắt màn hình, kiểm tra **Cài đặt pin của máy**.
 
 | Thao tác | Kết quả |
 | --- | --- |
@@ -18,6 +18,14 @@ Bản Android phát triển từ nhánh `master` tại commit [d6d7ce0](https://
 | Cuộn ví dụ dài hoặc danh sách | Cuộn nội dung. Để mở khóa, vuốt lên từ hàng điều khiển cố định cuối thẻ. |
 
 LockVocab không đọc thông báo của ứng dụng khác. Nội dung nhạy cảm tuân theo cài đặt của Android. Nếu máy tự mở khóa ngay bằng khuôn mặt trước khi bạn kịp nhìn thẻ, thử tùy chọn giữ màn hình khóa sau khi nhận diện trong cài đặt của máy nếu có.
+
+## Quyền và lưu ý khi cài APK
+
+- LockVocab dùng quyền hiển thị trên ứng dụng khác để đặt thẻ nổi khi máy khóa. Chế độ này không cần quyền đọc tin nhắn, danh bạ, nội dung thông báo hay quyền trợ năng. App có thể lấy màu chủ đạo của nền khóa qua Android để điều chỉnh độ tương phản, không chụp màn hình.
+- Dịch vụ học chạy nền có thông báo riêng và khởi động lại sau khi bật máy nếu bạn đã bật học. Từ 4.0.107, app bỏ quyền giữ máy thức và quyền xin miễn tối ưu pin trực tiếp.
+- Tự động cập nhật qua GitHub là tùy chọn. App chỉ yêu cầu cài bản LockVocab có mã phiên bản cao hơn, cùng tên gói và cùng chứng chỉ ký. Có thể tắt tự động và không cấp quyền cài ứng dụng nếu chỉ muốn học.
+- Khi bổ sung phiên âm hoặc nghĩa còn thiếu, từ cần tra có thể được gửi tới DictionaryAPI hoặc MyMemory. Tránh nhập thông tin cá nhân hay dữ liệu nội bộ vào từ vựng.
+- Nếu trình quét cảnh báo, dừng cài và xem chi tiết trước khi quyết định. Giữ nguyên tính năng bảo vệ. Đối chiếu SHA-256 của tệp với trường `digest` trong [thông tin bản phát hành](https://api.github.com/repos/levanvung/learnAPP/releases/latest). Chữ ký và mã băm giúp kiểm tra nguồn gốc và tính toàn vẹn, không xác nhận ứng dụng an toàn tuyệt đối.
 
 ## Phát hành tự động cho chủ repo
 

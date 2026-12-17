@@ -16,8 +16,9 @@ internal class CardBounds(context: Context) {
     private val dp = metrics.density
     private val screen = metrics.heightPixels
     val width = (metrics.widthPixels - 28 * dp).coerceAtMost(440 * dp).toInt()
-    val height = minOf(506 * dp, maxOf(396 * dp, screen * .59f), screen * .80f).toInt()
-    val offset = minOf(52 * dp, (screen - height) * .15f).toInt()
+    // Keep the top third free for the lock screen, and a strip for fingerprint / shortcuts.
+    val height = minOf(490 * dp, screen * .53f).toInt()
+    val offset = ((screen - height) * .20f).toInt()
 }
 
 // A card-sized window. The status bar, native clock, and space below the card
@@ -38,8 +39,9 @@ internal class StudyWindow private constructor(
     }
 
     private val card = StudyCard(this.context, hideCard = hide, unlock = unlock)
-    private var receivedFocus = false
-    val presented get() = receivedFocus && isShowing && card.root.isShown
+    // A valid non-focusable overlay never receives focus. Only fall back if the view is hidden.
+    val presented get() = isShowing && card.root.isAttachedToWindow &&
+        card.root.windowVisibility == android.view.View.VISIBLE && card.root.isShown
 
     init {
         setCancelable(false)
@@ -50,28 +52,18 @@ internal class StudyWindow private constructor(
             setType(LayoutParams.TYPE_APPLICATION_OVERLAY)
             setGravity(Gravity.CENTER)
             setBackgroundDrawable(GradientDrawable().apply {
-                cornerRadius = dp * 28
-                setColor(Color.TRANSPARENT)
+                cornerRadius = dp * STUDY_RADIUS_DP
+                setColor(Color.argb(2, 244, 250, 255))
             })
             clearFlags(LayoutParams.FLAG_DIM_BEHIND)
-            addFlags(LayoutParams.FLAG_NOT_TOUCH_MODAL or LayoutParams.FLAG_ALT_FOCUSABLE_IM)
+            addFlags(LayoutParams.FLAG_NOT_TOUCH_MODAL or LayoutParams.FLAG_NOT_FOCUSABLE)
             setSoftInputMode(LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
             attributes = attributes.apply { y = box.offset }
-            if (Build.VERSION.SDK_INT >= 31) setBackgroundBlurRadius((22 * dp).toInt().coerceAtMost(110))
+            if (Build.VERSION.SDK_INT >= 31) setBackgroundBlurRadius((25 * dp).toInt().coerceAtMost(105))
         }
         setContentView(card.root)
         // PhoneWindow applies its floating layout defaults when it installs the decor.
         requireNotNull(window).setLayout(box.width, box.height)
-    }
-
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        // Some ROMs attach overlay views but never present them above the keyguard.
-        // Release key focus as soon as WindowManager acknowledges the window.
-        if (hasFocus && !receivedFocus) {
-            receivedFocus = true
-            window?.addFlags(LayoutParams.FLAG_NOT_FOCUSABLE)
-        }
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean =
