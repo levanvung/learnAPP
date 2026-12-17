@@ -24,7 +24,7 @@ internal class CardBounds(context: Context) {
 // A card-sized window. The status bar, native clock, and space below the card
 // belong to the system. Never draw a full-screen overlay above other applications.
 internal class StudyWindow private constructor(
-    context: Context, hide: () -> Unit, unlock: () -> Unit
+    context: Context, private val dismissCard: () -> Unit, unlock: () -> Unit
 ) : Dialog(context, com.lockvocab.enzh.R.style.Theme_LockVocab_Card) {
     companion object {
         fun create(service: Context, hide: () -> Unit, unlock: () -> Unit): StudyWindow {
@@ -38,7 +38,7 @@ internal class StudyWindow private constructor(
         }
     }
 
-    private val card = StudyCard(this.context, hideCard = hide, unlock = unlock)
+    private val card = StudyCard(this.context, hideCard = dismissCard, unlock = unlock)
     // A valid non-focusable overlay never receives focus. Only fall back if the view is hidden.
     val presented get() = isShowing && card.root.isAttachedToWindow &&
         card.root.windowVisibility == android.view.View.VISIBLE && card.root.isShown
@@ -56,7 +56,8 @@ internal class StudyWindow private constructor(
                 setColor(Color.argb(2, 244, 250, 255))
             })
             clearFlags(LayoutParams.FLAG_DIM_BEHIND)
-            addFlags(LayoutParams.FLAG_NOT_TOUCH_MODAL or LayoutParams.FLAG_NOT_FOCUSABLE)
+            addFlags(LayoutParams.FLAG_NOT_TOUCH_MODAL or LayoutParams.FLAG_NOT_FOCUSABLE or
+                LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH)
             setSoftInputMode(LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
             attributes = attributes.apply { y = box.offset }
             if (Build.VERSION.SDK_INT >= 31) setBackgroundBlurRadius((25 * dp).toInt().coerceAtMost(105))
@@ -66,8 +67,15 @@ internal class StudyWindow private constructor(
         requireNotNull(window).setLayout(box.width, box.height)
     }
 
-    override fun dispatchTouchEvent(ev: MotionEvent): Boolean =
-        card.dispatch(ev) { super.dispatchTouchEvent(it) }
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        // System UI owns the original touch. Discard the one outside signal without
+        // using coordinates, so the card stays out of the notification shade.
+        if (ev.actionMasked == MotionEvent.ACTION_OUTSIDE) {
+            dismissCard()
+            return false
+        }
+        return card.dispatch(ev) { super.dispatchTouchEvent(it) }
+    }
 
     fun release() {
         card.close()

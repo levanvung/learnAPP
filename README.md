@@ -4,7 +4,7 @@ Bản Android phát triển từ nhánh `master` tại commit [d6d7ce0](https://
 
 ## Học khi bật màn hình trên Vivo
 
-1. Tải APK từ [GitHub Releases](https://github.com/levanvung/learnAPP/releases/latest). Có thể cài đè lên bản chính thức 4.0.105 hoặc 4.0.106 để giữ dữ liệu sau khi kiểm tra nguồn tải. Bản 3.x và bản **LockVocab thử** dùng kho dữ liệu riêng. Tắt công tắc học của bản cũ nếu còn cài.
+1. Tải APK từ [GitHub Releases](https://github.com/levanvung/learnAPP/releases/latest). Có thể cài đè lên bản chính thức 4.0.105–4.0.107 để giữ dữ liệu sau khi kiểm tra nguồn tải. Bản 3.x và bản **LockVocab thử** dùng kho dữ liệu riêng. Tắt công tắc học của bản cũ nếu còn cài.
 2. Mở **Hôm nay → Học trên màn hình khóa**. Chọn LockVocab trong danh sách **Hiển thị trên ứng dụng khác** và cấp quyền. Trở lại app để kiểm tra trạng thái bên dưới công tắc. Trên Vivo, kiểm tra thêm quyền hiển thị khi khóa, mở cửa sổ từ nền và tự khởi động nếu có.
 3. Bấm nút nguồn để khóa rồi bật sáng màn hình khi máy vẫn khóa. Ở chế độ thường, thẻ nổi nằm dưới vùng đồng hồ và chừa khoảng trống cho lối tắt của máy. Viền kính phản sáng theo thao tác chạm. Khi Android cho phép làm mờ cửa sổ, thẻ dùng nền mờ thật. Nếu máy tắt hiệu ứng, thẻ tăng độ đậm để dễ đọc. Màn hình học trong app dùng hình nền mẫu.
 4. Nếu máy chặn thẻ nổi, bật **Cài đặt → Màn hình khóa → Chế độ tương thích Vivo**. Chế độ này có thể che đồng hồ và tiện ích gốc. App sẽ dùng đồng hồ Android theo ngôn ngữ, múi giờ và định dạng 12/24 giờ của máy. Vuốt xuống trên thẻ để xem màn hình khóa gốc. Nếu máy dừng dịch vụ khi tắt màn hình, kiểm tra **Cài đặt pin của máy**.
@@ -12,12 +12,23 @@ Bản Android phát triển từ nhánh `master` tại commit [d6d7ce0](https://
 | Thao tác | Kết quả |
 | --- | --- |
 | Vuốt lên trên thẻ | Android xử lý mở khóa rồi chuyển tới màn hình chính. Máy đã xác thực có thể vào thẳng. Nếu Android yêu cầu, dùng vân tay, khuôn mặt hoặc mã khóa của máy. |
-| Kéo từ mép trên | Android xử lý bảng thông báo theo cài đặt của máy. |
+| Kéo từ góc trên bên trái | Mở thông báo trên Vivo khi hai bảng tách riêng. Góc phải mở bảng điều khiển. |
+| Chạm ngoài thẻ nổi | Thẻ ẩn khi Android báo lần chạm ngoài. Hệ thống vẫn xử lý thao tác gốc. |
 | Kéo thẻ xuống hoặc chạm chuông | Ẩn thẻ đến lần bật màn hình kế tiếp. Máy vẫn khóa. |
 | Vuốt ngang | Đổi từ. Dùng nút loa để nghe từng từ và ví dụ. |
 | Cuộn ví dụ dài hoặc danh sách | Cuộn nội dung. Để mở khóa, vuốt lên từ hàng điều khiển cố định cuối thẻ. |
 
+Nếu bạn chỉ thấy các nút Wi-Fi, Bluetooth hay độ sáng, thử kéo từ **góc trên bên trái**. Trên máy hỗ trợ gộp hai bảng, vào **Cài đặt của máy → Quản lý hệ thống → Trung tâm điều khiển → Gộp**. Tên mục có thể thay đổi tùy bản OriginOS. LockVocab không tự đổi bố cục của hệ thống.
+
 LockVocab không đọc thông báo của ứng dụng khác. Nội dung nhạy cảm tuân theo cài đặt của Android. Nếu máy tự mở khóa ngay bằng khuôn mặt trước khi bạn kịp nhìn thẻ, thử tùy chọn giữ màn hình khóa sau khi nhận diện trong cài đặt của máy nếu có.
+
+## Phát âm
+
+1. Trong **Cài đặt → Phát âm**, nhấn **Thử tiếng Anh** rồi **Thử tiếng Trung**. Hai nút này dùng câu ví dụ đóng gói sẵn. Nếu cả hai đều im lặng, kiểm tra âm lượng đa phương tiện và đầu ra tai nghe Bluetooth.
+2. Bộ 30 từ gốc có 120 đoạn giọng tổng hợp ngoại tuyến, gồm từng từ và ví dụ bằng hai thứ tiếng. Đoạn phát khớp với nội dung và ngôn ngữ. Chạm loa mới sẽ dừng đoạn cũ.
+3. Từ tự thêm hoặc nhập từ kho khác dùng bộ đọc Android khi thiếu âm thanh có sẵn. Vào **Giọng đọc của máy** để chọn bộ đọc có hỗ trợ tiếng Anh và tiếng Trung phổ thông. Cài dữ liệu ngoại tuyến nếu bộ đọc hỗ trợ. Ứng dụng đợi bộ đọc sẵn sàng rồi phát lần nhấn mới nhất.
+
+Âm thanh tạo từ [MeloTTS](https://github.com/myshell-ai/MeloTTS) bằng [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). Tệp mô hình không nằm trong APK. Mỗi tệp trong `assets/voice` có đuôi `.vpack` chứa các đoạn M4A độc lập, mã hóa AAC đơn kênh 24 kHz. Chỉ mục `index.json` lưu số tệp, vị trí byte đầu và số byte của từng đoạn. Gradle giữ các tệp này ở dạng không nén để Android đọc đúng đoạn qua MediaPlayer.
 
 ## Quyền và lưu ý khi cài APK
 
@@ -26,6 +37,12 @@ LockVocab không đọc thông báo của ứng dụng khác. Nội dung nhạy 
 - Tự động cập nhật qua GitHub là tùy chọn. App chỉ yêu cầu cài bản LockVocab có mã phiên bản cao hơn, cùng tên gói và cùng chứng chỉ ký. Có thể tắt tự động và không cấp quyền cài ứng dụng nếu chỉ muốn học.
 - Khi bổ sung phiên âm hoặc nghĩa còn thiếu, từ cần tra có thể được gửi tới DictionaryAPI hoặc MyMemory. Tránh nhập thông tin cá nhân hay dữ liệu nội bộ vào từ vựng.
 - Nếu trình quét cảnh báo, dừng cài và xem chi tiết trước khi quyết định. Giữ nguyên tính năng bảo vệ. Đối chiếu SHA-256 của tệp với trường `digest` trong [thông tin bản phát hành](https://api.github.com/repos/levanvung/learnAPP/releases/latest). Chữ ký và mã băm giúp kiểm tra nguồn gốc và tính toàn vẹn, không xác nhận ứng dụng an toàn tuyệt đối.
+
+## Hai kênh cập nhật
+
+- **GitHub** dùng bản `release` và bộ cập nhật trong `app/src/direct`. Cảnh báo cài từ ngoài cửa hàng vẫn có thể xuất hiện. Không tắt trình quét để cài ứng dụng.
+- **Cửa hàng** dùng bản `store`. Lệnh `gradle bundleStore -PbuildNumber=108` tạo AAB chưa ký. Kênh này không chứa bộ tải APK của GitHub, hai quyền cài gói, trình nhận kết quả cài hay tác vụ cập nhật riêng. Cửa hàng sẽ quản lý việc cập nhật khi có bản được duyệt và người dùng bật cập nhật tự động.
+- Quy trình GitHub hiện tại chỉ đăng APK. Để chuyển sang cửa hàng, chủ ứng dụng cần tài khoản nhà phát triển, kiểm tra yêu cầu phát hành, ký bản tải lên và gửi duyệt. Trước khi chuyển kênh, kiểm tra tính tương thích của chứng chỉ ký ứng dụng và chọn mã phiên bản cao hơn bản đang cài. Lệnh tạo AAB không đăng ứng dụng.
 
 ## Phát hành tự động cho chủ repo
 

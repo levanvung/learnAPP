@@ -294,6 +294,49 @@
               style="@style/Glass">
             <TextView
                 style="@style/Copy.Strong"
+                android:text="Phát âm"
+                android:textSize="19sp" />
+            <TextView
+                style="@style/Copy.Label"
+                android:id="@+id/audioStatus"
+                android:layout_width="match_parent"
+                android:layout_marginVertical="10dp"
+                android:accessibilityLiveRegion="polite"
+                android:text="30 từ mặc định và các câu ví dụ có sẵn âm thanh ngoại tuyến. Từ khác dùng giọng của máy." />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+              <TextView
+                  style="@style/Action"
+                  android:id="@+id/testEnglish"
+                  android:layout_width="0dp"
+                  android:layout_weight="1"
+                  android:paddingHorizontal="4dp"
+                  android:layout_marginEnd="5dp"
+                  android:text="Thử tiếng Anh" />
+              <TextView
+                  style="@style/Action"
+                  android:id="@+id/testChinese"
+                  android:layout_width="0dp"
+                  android:layout_weight="1"
+                  android:paddingHorizontal="4dp"
+                  android:layout_marginStart="5dp"
+                  android:text="Thử tiếng Trung" />
+            </LinearLayout>
+            <TextView
+                style="@style/Copy.Label"
+                android:layout_marginVertical="10dp"
+                android:text="Nếu chưa nghe thấy, kiểm tra âm lượng đa phương tiện và tai nghe Bluetooth. Với gói từ tải thêm, hãy cài giọng Anh và Trung trên máy." />
+            <TextView
+                style="@style/Action"
+                android:id="@+id/voiceSettings"
+                android:text="Giọng đọc của máy" />
+          </com.lockvocab.enzh.ui.FrostedPanel>
+          <com.lockvocab.enzh.ui.FrostedPanel
+              style="@style/Glass">
+            <TextView
+                style="@style/Copy.Strong"
                 android:text="Mục tiêu mỗi ngày"
                 android:textSize="19sp"
                 android:layout_marginBottom="8dp" />
@@ -396,7 +439,15 @@
                 android:layout_marginBottom="8dp" />
             <TextView
                 style="@style/Copy.Label"
-                android:text="Vuốt lên trên thẻ để vào màn hình chính. Vuốt xuống để ẩn thẻ. Kéo từ mép trên để xem thông báo của máy." />
+                android:text="Vuốt lên trên thẻ để vào màn hình chính. Chạm ngoài thẻ nổi hoặc vuốt xuống trên thẻ để ẩn." />
+            <TextView
+                style="@style/Copy.Strong"
+                android:text="Thông báo trên Vivo"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="6dp" />
+            <TextView
+                style="@style/Copy.Label"
+                android:text="Kéo từ góc trên bên trái để xem thông báo. Góc trên bên phải mở bảng điều khiển. Muốn xem chung, vào Cài đặt của máy → Quản lý hệ thống → Trung tâm điều khiển và chọn Gộp nếu có." />
             <com.google.android.material.switchmaterial.SwitchMaterial
                 android:id="@+id/compatibilityMode"
                 android:layout_width="match_parent"

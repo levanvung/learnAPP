@@ -22,9 +22,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import com.lockvocab.enzh.util.BilingualTtsHelper
 import com.lockvocab.enzh.R
-import com.lockvocab.enzh.BuildConfig
-import com.lockvocab.enzh.update.AppUpdates
-import com.lockvocab.enzh.update.RELEASES
+import com.lockvocab.enzh.update.UpdateControls
 import com.lockvocab.enzh.data.OnlineVocabSyncManager
 import com.lockvocab.enzh.data.OpenPackCatalog
 import com.lockvocab.enzh.data.VocabRepository
@@ -42,6 +40,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var repo: VocabRepository
     private lateinit var syncManager: OnlineVocabSyncManager
     private lateinit var tts: BilingualTtsHelper
+    private val updates by lazy { UpdateControls(this, binding) }
     private var currentTab = 0
     private var renderingControls = false
     private var isUpdatingSpinner = false
@@ -59,14 +58,18 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         edgeToEdge(binding.rootContainer)
-        tts = BilingualTtsHelper(this)
+        volumeControlStream = android.media.AudioManager.STREAM_MUSIC
+        tts = BilingualTtsHelper(this) { message, error ->
+            if (currentTab == 2) binding.audioStatus.text = message
+            else if (error) Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        }
         repo = VocabRepository(this)
         syncManager = OnlineVocabSyncManager(repo)
 
         requestNotificationPermissionIfNeeded()
         renderOpenPacksMenu()
         setupControls()
-        setupUpdates()
+        updates.setup()
         selectTab(savedInstanceState?.getInt("tab") ?: 0)
         openUpdateSection()
         refreshUi()
@@ -101,84 +104,18 @@ class MainActivity : AppCompatActivity() {
             .putExtra(LockScreenActivity.PREVIEW_INDEX, index))
     }
 
+    override fun onPause() {
+        tts.stop()
+        super.onPause()
+    }
+
     override fun onDestroy() {
         tts.shutdown()
         super.onDestroy()
     }
 
-    private var awaitingInstall = false
-    private var checking = false
-
-    private fun setupUpdates() = with(binding) {
-        appVersion.text = "LockVocab ${BuildConfig.VERSION_NAME}"
-        autoUpdate.isEnabled = !BuildConfig.DEBUG
-        autoUpdate.isChecked = AppUpdates.enabled(this@MainActivity)
-        autoUpdate.setOnCheckedChangeListener { button, checked ->
-            val enabled = AppUpdates.schedule(this@MainActivity, checked)
-            if (checked && !enabled) button.isChecked = false
-            renderUpdateStatus()
-            if (enabled && !packageManager.canRequestPackageInstalls()) requestInstallPermission()
-        }
-        checkUpdate.setOnClickListener { checkForUpdate(false) }
-        installUpdate.setOnClickListener {
-            if (BuildConfig.DEBUG) {
-                runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES))) }
-                    .onFailure { Toast.makeText(this@MainActivity, RELEASES, Toast.LENGTH_LONG).show() }
-            } else if (packageManager.canRequestPackageInstalls()) {
-                checkForUpdate(true)
-            } else {
-                awaitingInstall = true
-                requestInstallPermission()
-            }
-        }
-        renderUpdateStatus()
-    }
-
-    private fun requestInstallPermission() {
-        try {
-            startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
-        } catch (_: android.content.ActivityNotFoundException) {
-            awaitingInstall = false
-            Toast.makeText(this, "Mở Cài đặt hệ thống để cho phép LockVocab cài bản cập nhật.", Toast.LENGTH_LONG).show()
-        }
-    }
-
-    private fun renderUpdateStatus(message: String? = null) = with(binding) {
-        val pending = AppUpdates.pending(this@MainActivity)
-        installUpdate.isVisible = pending != null || BuildConfig.DEBUG
-        installUpdate.text = if (BuildConfig.DEBUG) "Xem bản chính thức trên GitHub" else "Cài bản 4.0.$pending"
-        updateStatus.text = message ?: when {
-            BuildConfig.DEBUG -> "Bản thử cài riêng. Tự cập nhật chỉ có ở bản chính thức."
-            pending != null -> "Đã có phiên bản mới. Nhấn Cài để kiểm tra và cập nhật."
-            autoUpdate.isChecked && !packageManager.canRequestPackageInstalls() ->
-                "Chưa có quyền cài ứng dụng. Máy sẽ báo khi có bản mới."
-            autoUpdate.isChecked -> "Kiểm tra GitHub khoảng 6 giờ một lần trên mạng không tính phí. Chỉ cài bản LockVocab cùng chữ ký. Android có thể yêu cầu xác nhận."
-            else -> "Đang tắt. Khi bật, app kiểm tra và yêu cầu cài bản mới từ GitHub. Bạn có thể kiểm tra thủ công mà không cấp quyền cài đặt."
-        }
-    }
-
-    private fun checkForUpdate(install: Boolean) {
-        if (checking) return
-        checking = true
-        binding.installUpdate.isEnabled = false
-        binding.checkUpdate.isEnabled = false
-        renderUpdateStatus(if (install) "Đang tải và kiểm tra chữ ký…" else "Đang kiểm tra GitHub…")
-        AppUpdates.run(this, background = false, install = install) { message, installer ->
-            if (isDestroyed || isFinishing) return@run
-            checking = false
-            binding.installUpdate.isEnabled = true
-            binding.checkUpdate.isEnabled = true
-            renderUpdateStatus(message)
-            if (installer != null && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
-                runCatching { startActivity(installer) }
-                    .onFailure { renderUpdateStatus("Không mở được trình cài đặt của Android.") }
-            }
-        }
-    }
-
     private fun openUpdateSection() {
-        if (intent.getBooleanExtra(AppUpdates.OPEN_UPDATES, false)) {
-            intent.removeExtra(AppUpdates.OPEN_UPDATES)
+        if (updates.consumeOpenRequest(intent)) {
             selectTab(2)
             binding.settingsTab.post { binding.checkUpdate.requestRectangleOnScreen(
                 android.graphics.Rect(0, 0, binding.checkUpdate.width, binding.checkUpdate.height), true) }
@@ -195,11 +132,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         if (repo.isServiceEnabled) LockScreenService.start(this)
         refreshUi()
-        if (!checking) renderUpdateStatus()
-        if (awaitingInstall) {
-            awaitingInstall = false
-            if (packageManager.canRequestPackageInstalls()) checkForUpdate(true)
-        }
+        updates.onResume()
     }
 
     private fun requestNotificationPermissionIfNeeded() {
@@ -281,6 +214,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupControls() {
+        binding.testEnglish.setOnClickListener { tts.speakEnglish("Stay consistent every single day.") }
+        binding.testChinese.setOnClickListener { tts.speakChinese("每天都要保持一致。") }
+        binding.voiceSettings.setOnClickListener {
+            runCatching { startActivity(Intent("com.android.settings.TTS_SETTINGS")) }
+                .recoverCatching { startActivity(Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) }
+                .onFailure {
+                    binding.audioStatus.text = "Tìm Chuyển văn bản thành giọng nói trong Cài đặt của máy."
+                }
+        }
         binding.allowLockOverlay.setOnClickListener { openOverlaySettings() }
         binding.compatibilityMode.isChecked = repo.lockCompatibility
         binding.compatibilityMode.setOnCheckedChangeListener { _, enabled ->

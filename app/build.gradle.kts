@@ -28,7 +28,18 @@ android {
             }
         }
     }
+    // Keep the GitHub APK installer and its tests out of the store distribution.
+    sourceSets {
+        getByName("debug").java.srcDir("src/direct/java")
+        getByName("release").java.srcDir("src/direct/java")
+        getByName("testDebug").java.srcDir("src/testDirect/java")
+        getByName("testRelease").java.srcDir("src/testDirect/java")
+    }
     buildTypes {
+        create("store") {
+            applicationIdSuffix = ".glass"
+            matchingFallbacks += "release"
+        }
         debug {
             applicationIdSuffix = ".preview"
             versionNameSuffix = "-preview"
@@ -40,6 +51,7 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
+    androidResources { noCompress += "vpack" }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -59,4 +71,9 @@ dependencies {
     implementation("com.google.code.gson:gson:2.11.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
+}
+
+// Robolectric closes Android asset file descriptors through java.io on the test JVM.
+tasks.withType<Test>().configureEach {
+    jvmArgs("--add-opens=java.base/java.io=ALL-UNNAMED")
 }

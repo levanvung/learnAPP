@@ -65,6 +65,10 @@ internal class StudyCard(
         out.putBoolean("list", isListMode)
     }
 
+    fun stopSpeech() {
+        if (speech.isInitialized()) tts.stop()
+    }
+
     fun close() {
         closed = true
         handler.removeCallbacksAndMessages(null)
@@ -104,12 +108,17 @@ internal class StudyCard(
             refreshList()
         }
         btnNotifications.isVisible = !preview
-        btnNotifications.setOnClickListener { hideCard() }
+        btnNotifications.setOnClickListener {
+            hideCard()
+            android.widget.Toast.makeText(root.context.applicationContext,
+                "Kéo từ góc trên bên trái để xem thông báo.", android.widget.Toast.LENGTH_SHORT).show()
+        }
         if (preview) btnDismissLayer.text = "Vuốt lên để về bài học"
         btnDismissLayer.setOnClickListener { unlock() }
     }
 
     private fun setListMode(show: Boolean) = with(binding) {
+        if (isListMode != show) stopSpeech()
         isListMode = show
         cardModeContainer.isVisible = !show
         listModeScroll.isVisible = show
@@ -133,6 +142,7 @@ internal class StudyCard(
 
     private fun move(delta: Int) {
         if (deck.isEmpty()) return
+        stopSpeech()
         currentIndex = (currentIndex + deck.size + delta) % deck.size
         renderCurrentCard()
         binding.cardModeContainer.scrollTo(0, 0)

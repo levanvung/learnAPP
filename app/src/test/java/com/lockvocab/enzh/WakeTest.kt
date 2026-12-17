@@ -162,6 +162,33 @@ class WakeTest {
         controller.destroy()
     }
 
+    @Test fun outsideTapLetsSystemHandleItsOwnPanel() {
+        val controller = start()
+        wake()
+        val dialog = ShadowDialog.getLatestDialog() as StudyWindow
+        assertTrue(dialog.window!!.attributes.flags and LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH != 0)
+        val outside = MotionEvent.obtain(0, 0, MotionEvent.ACTION_OUTSIDE, 0f, 0f, 0)
+        assertFalse(dialog.dispatchTouchEvent(outside))
+        outside.recycle()
+        main.idleFor(Duration.ofSeconds(1))
+        assertFalse(dialog.isShowing)
+        assertTrue(app.getSystemService(KeyguardManager::class.java).isKeyguardLocked)
+        assertNull(shadowOf(app).nextStartedActivity)
+        controller.destroy()
+    }
+
+    @Test fun compatibilityWindowReleasesWhenSystemTakesFocus() {
+        guard.setKeyguardLocked(true)
+        val controller = Robolectric.buildActivity(LockScreenActivity::class.java).setup()
+        val activity = controller.get()
+        activity.onWindowFocusChanged(true)
+        activity.onWindowFocusChanged(false)
+        assertTrue(activity.isFinishing)
+        assertNull(shadowOf(app).nextStartedActivity)
+        assertTrue(app.getSystemService(KeyguardManager::class.java).isKeyguardLocked)
+        controller.pause().stop().destroy()
+    }
+
     @Test fun permissionPromptAndReturnAreVisible() {
         ShadowSettings.setCanDrawOverlays(false)
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()

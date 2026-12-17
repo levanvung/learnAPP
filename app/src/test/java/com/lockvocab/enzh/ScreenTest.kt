@@ -1,9 +1,6 @@
 package com.lockvocab.enzh
 
 import android.app.Activity
-import android.app.job.JobScheduler
-import android.app.job.JobInfo
-import com.lockvocab.enzh.update.AppUpdates
 import android.app.KeyguardManager
 import android.view.MotionEvent
 import org.robolectric.Shadows.shadowOf
@@ -174,23 +171,6 @@ class ScreenTest {
         assertTrue(activity.findViewById<View>(R.id.btnDismissLayer).isShown)
         assertTrue(activity.findViewById<View>(R.id.cardModeContainer).height > 0)
         controller.pause().stop().destroy()
-    }
-
-    @Test fun updatesAreOptInAndUseUnmeteredNetwork() {
-        val app = RuntimeEnvironment.getApplication()
-        val jobs = app.getSystemService(JobScheduler::class.java)
-        assertFalse(AppUpdates.enabled(app))
-        assertEquals(!BuildConfig.DEBUG, AppUpdates.schedule(app, true))
-        if (!BuildConfig.DEBUG) {
-            val job = jobs.allPendingJobs.single { it.service.className.endsWith("UpdateJob") }
-            assertTrue(job.isPeriodic)
-            assertTrue(job.isPersisted)
-            assertEquals(JobInfo.NETWORK_TYPE_UNMETERED, job.networkType)
-            assertEquals(21600000L, job.intervalMillis)
-        }
-        AppUpdates.schedule(app, false)
-        assertFalse(AppUpdates.enabled(app))
-        assertFalse(jobs.allPendingJobs.any { it.service.className.endsWith("UpdateJob") })
     }
 
     @Test fun unlockedDeviceReturnsToHomeOnSwipe() {

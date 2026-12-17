@@ -31,6 +31,7 @@ open class LockScreenActivity : AppCompatActivity() {
     private lateinit var card: StudyCard
     private var unlocking = false
     private var pendingSwipe = false
+    private var wasFocused = false
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
@@ -84,6 +85,14 @@ open class LockScreenActivity : AppCompatActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) wasFocused = true
+        // Release the occluding compatibility activity when the system shade takes focus.
+        // Never interfere with a pending Android authentication prompt.
+        if (!hasFocus && wasFocused && !preview && !unlocking && !pendingSwipe &&
+            !isFinishing && !isChangingConfigurations && keyguard.isKeyguardLocked) {
+            finish()
+            return
+        }
         if (hasFocus && pendingSwipe && !isFinishing) {
             pendingSwipe = false
             requestUnlock()
@@ -144,6 +153,11 @@ open class LockScreenActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         card.refreshDay()
+    }
+
+    override fun onPause() {
+        card.stopSpeech()
+        super.onPause()
     }
 
     override fun onDestroy() {
