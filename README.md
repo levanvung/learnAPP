@@ -2,22 +2,22 @@
 
 Bản Android phát triển từ nhánh `master` tại commit [d6d7ce0](https://github.com/levanvung/learnAPP/commit/d6d7ce079f159f1f9d4bc9360956d63d440125fd). Yêu cầu Android 8.0 trở lên. Giao diện dùng font Inter nhúng sẵn, chữ Hán theo font của máy. Giấy phép Inter nằm trong `app/src/main/assets/licenses`.
 
-## Dùng thử trên Vivo
+## Học khi bật màn hình trên Vivo
 
-1. Tắt công tắc học màn hình khóa trong bản cũ để tránh hai lớp học chồng lên nhau. Giữ app cũ nếu còn dữ liệu cần dùng.
-2. Cài APK có đuôi `preview`. Bản **LockVocab thử** có kho dữ liệu riêng. Bản thử không thể tự chuyển thành bản phát hành và không có quyền cài APK khác.
-3. Vào **Hôm nay → Bắt đầu học** để xem thẻ. Chạm một từ trong danh sách để mở thẳng từ đó. Nhấn loa để nghe, chạm nút tốc độ để chuyển giữa tốc độ thường và chậm. Vuốt ngang để đổi từ. Phần ví dụ dài có thể cuộn dọc.
-4. Vào **Cài đặt** trong app để mở trang quyền của Vivo. Cho phép hiển thị trên màn hình khóa và hiển thị trên ứng dụng khác nếu máy yêu cầu. Bật quyền chạy nền hoặc tự khởi động nếu Vivo chặn hiển thị sau khi tắt màn hình. Tên tùy chọn tùy phiên bản hệ điều hành.
-5. Bật **Hôm nay → Học trên màn hình khóa** rồi tắt và bật màn hình để thử. Ở màn hình học mở từ trong app, vuốt lên chỉ quay lại bài học.
+1. Tải APK từ [GitHub Releases](https://github.com/levanvung/learnAPP/releases/latest). Nếu đã cài bản chính thức 4.0.105, cài đè để giữ dữ liệu. Bản 3.x và bản **LockVocab thử** dùng kho dữ liệu riêng. Tắt công tắc học của bản cũ nếu còn cài.
+2. Mở **Hôm nay → Học trên màn hình khóa**. Chọn LockVocab trong danh sách **Hiển thị trên ứng dụng khác** và cấp quyền. Trở lại app để kiểm tra trạng thái bên dưới công tắc. Trên Vivo, kiểm tra thêm quyền hiển thị khi khóa, mở cửa sổ từ nền và tự khởi động nếu có.
+3. Bấm nút nguồn để khóa rồi bật sáng màn hình khi máy vẫn khóa. Thẻ học nổi trên màn hình khóa thật. Máy hỗ trợ làm mờ cửa sổ sẽ có thêm hiệu ứng kính mờ. Phiên bản không hỗ trợ dùng nền trong mờ. Màn hình học trong app dùng hình nền mẫu.
+4. Nếu máy chặn thẻ nổi, bật **Cài đặt → Màn hình khóa → Chế độ tương thích Vivo**. Chế độ này dùng cửa sổ trong suốt trên hình nền do Android cung cấp. Đồng hồ và thông báo hệ thống có thể bị ẩn cho tới khi bạn vuốt xuống trên thẻ. Nếu máy dừng dịch vụ khi tắt màn hình, kiểm tra **Cho phép chạy nền**.
 
-| Trên màn hình khóa thật | Kết quả mong đợi |
+| Thao tác | Kết quả |
 | --- | --- |
-| Vuốt lên từ dòng “Vuốt lên để mở khóa” phía trên thanh điều hướng | Android xử lý mở khóa và chuyển tới Home sau khi thành công. Máy đã được xác thực có thể vào thẳng. Nếu cần xác thực, dùng phương thức Android hiển thị. Hủy xác thực thì máy vẫn khóa. |
-| Kéo từ mép trên cùng | Android xử lý bảng thông báo theo thiết lập của máy. |
-| Kéo đồng hồ xuống hoặc chạm chuông | Đóng lớp học để hiện thông báo trên màn hình khóa gốc. Thao tác này không tự bung toàn bộ bảng thông báo. Nếu cần, kéo tiếp từ mép trên. |
-| Vuốt lên trong danh sách dài | Cuộn danh sách. Dùng vùng cố định dưới cùng để mở khóa. |
+| Vuốt lên trên thẻ | Android xử lý mở khóa rồi chuyển tới màn hình chính. Máy đã xác thực có thể vào thẳng. Nếu Android yêu cầu, dùng vân tay, khuôn mặt hoặc mã khóa của máy. |
+| Kéo từ mép trên | Android xử lý bảng thông báo theo cài đặt của máy. |
+| Kéo thẻ xuống hoặc chạm chuông | Ẩn thẻ đến lần bật màn hình kế tiếp. Máy vẫn khóa. |
+| Vuốt ngang | Đổi từ. Dùng nút loa để nghe từng từ và ví dụ. |
+| Cuộn ví dụ dài hoặc danh sách | Cuộn nội dung. Để mở khóa, vuốt lên từ hàng điều khiển cố định cuối thẻ. |
 
-Nếu Vivo ẩn nội dung, hãy kiểm tra cài đặt thông báo trên màn hình khóa của máy và từng ứng dụng. LockVocab không xin quyền đọc thông báo của ứng dụng khác. Việc ẩn nội dung nhạy cảm do Android và từng ứng dụng quyết định.
+LockVocab không đọc thông báo của ứng dụng khác. Nội dung nhạy cảm tuân theo cài đặt của Android. Nếu máy tự mở khóa ngay bằng khuôn mặt trước khi bạn kịp nhìn thẻ, thử tùy chọn giữ màn hình khóa sau khi nhận diện trong cài đặt của máy nếu có.
 
 ## Phát hành tự động cho chủ repo
 

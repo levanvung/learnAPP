@@ -21,8 +21,11 @@ import java.util.concurrent.Executors
 
 class OnlineVocabSyncManager(private val repo: VocabRepository) {
 
-    private val executor = Executors.newSingleThreadExecutor()
-    private val enrichExecutor = Executors.newSingleThreadExecutor()
+    private companion object {
+        // Reopening a study card must not allocate a new thread pool on each wake.
+        val executor = Executors.newSingleThreadExecutor()
+        val enrichExecutor = Executors.newSingleThreadExecutor()
+    }
     private val gson = Gson()
 
     fun downloadOpenPackAsync(pack: OpenVocabPack, onComplete: (SyncResult) -> Unit) {

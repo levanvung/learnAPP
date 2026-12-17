@@ -13,6 +13,7 @@ import android.graphics.Canvas
 import android.view.View
 import android.widget.TextView
 import com.lockvocab.enzh.ui.MainActivity
+import com.lockvocab.enzh.ui.StudyPreviewActivity
 import com.lockvocab.enzh.ui.LockScreenActivity
 import org.junit.Assert.*
 import org.junit.Test
@@ -38,6 +39,16 @@ class ScreenTest {
         root.layout(0, 0, width, height)
         val image = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(image))
+        if (file == "lock") {
+            // Transparent above and below the glass, translucent behind the words.
+            assertEquals(0, android.graphics.Color.alpha(image.getPixel(width/2, height/10)))
+            assertEquals(0, android.graphics.Color.alpha(image.getPixel(width/2, height-1)))
+            assertTrue(android.graphics.Color.alpha(image.getPixel(width/20, height/2)) in 1..254)
+            assertFalse(activity.findViewById<View>(R.id.tide).isShown)
+            val flags = activity.window.attributes.flags
+            assertTrue(flags and android.view.WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER != 0)
+            assertTrue(flags and android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND == 0)
+        }
         System.getProperty("renderDir")?.let { dir ->
             File(dir, "$file.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
@@ -64,11 +75,12 @@ class ScreenTest {
     }
 
     @Test fun cardListAndPreviewExit() {
-        val intent = Intent(RuntimeEnvironment.getApplication(), LockScreenActivity::class.java)
+        val intent = Intent(RuntimeEnvironment.getApplication(), StudyPreviewActivity::class.java)
             .putExtra(LockScreenActivity.PREVIEW_INDEX, 0)
-        val controller = Robolectric.buildActivity(LockScreenActivity::class.java, intent).setup()
+        val controller = Robolectric.buildActivity(StudyPreviewActivity::class.java, intent).setup()
         val activity = controller.get()
         render(activity, "preview")
+        assertTrue(activity.findViewById<View>(R.id.tide).isShown)
         activity.findViewById<View>(R.id.btnNext).performClick()
         assertEquals("2 / 5",activity.findViewById<TextView>(R.id.tvProgress).text.toString())
         activity.findViewById<View>(R.id.btnToggleMode).performClick()

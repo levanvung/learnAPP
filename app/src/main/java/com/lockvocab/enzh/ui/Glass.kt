@@ -125,8 +125,17 @@ class FrostedPanel(context: Context, attrs: AttributeSet) : LinearLayout(context
         canvas.save()
         canvas.clipPath(path)
         getLocationInWindow(xy)
-        rootView.findViewById<TideView>(R.id.tide)?.backdrop(canvas, xy)
-        canvas.drawRoundRect(bounds, radius, radius, fill)
+        val tide = rootView.findViewById<TideView>(R.id.tide)
+        if (tide != null && tide.isShown) {
+            tide.backdrop(canvas, xy)
+            canvas.drawRoundRect(bounds, radius, radius, fill)
+        } else {
+            // Maintain contrast even on white wallpapers and devices with window blur disabled.
+            canvas.drawColor(0x81101C30.toInt())
+            fill.alpha = 128
+            canvas.drawRoundRect(bounds, radius, radius, fill)
+            fill.alpha = 255
+        }
         canvas.restore()
         canvas.drawRoundRect(bounds, radius, radius, rim)
     }

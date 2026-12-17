@@ -13,13 +13,18 @@ import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
+import android.provider.Settings
+import android.util.Log
+import com.lockvocab.enzh.ui.StudyWindow
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.lockvocab.enzh.R
 import com.lockvocab.enzh.data.OnlineVocabSyncManager
 import com.lockvocab.enzh.data.VocabRepository
 import com.lockvocab.enzh.ui.LockScreenActivity
-import com.lockvocab.enzh.ui.MainActivity
 
 class LockScreenService : Service() {
 
@@ -41,24 +46,72 @@ class LockScreenService : Service() {
     private lateinit var repo: VocabRepository
     private lateinit var syncManager: OnlineVocabSyncManager
 
+    private val handler = Handler(Looper.getMainLooper())
+    private val guard by lazy { getSystemService(KeyguardManager::class.java) }
+    private val power by lazy { getSystemService(PowerManager::class.java) }
+    private var handledWake = false
+    private var floating: StudyWindow? = null
+
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
                 Intent.ACTION_SCREEN_OFF -> {
+                    clearWindow()
+                    handledWake = false
                     if (repo.shouldAutoSyncNow()) {
                         syncManager.syncFromUrlAsync(repo.onlineSourceUrl) { }
                     }
-                    val todayDeck = repo.getTodayDeck()
-                    syncManager.enrichDeckAsync(todayDeck) { }
-                    launchLockScreenOverlay(context)
                 }
-                Intent.ACTION_SCREEN_ON -> {
-                    val keyguardManager = context.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
-                    if (keyguardManager.isKeyguardLocked) {
-                        launchLockScreenOverlay(context)
-                    }
+                Intent.ACTION_SCREEN_ON -> onWake()
+                Intent.ACTION_USER_PRESENT -> {
+                    handledWake = true
+                    clearWindow()
                 }
             }
+        }
+    }
+
+    private fun clearWindow() {
+        handler.removeCallbacksAndMessages(null)
+        val old = floating
+        floating = null
+        old?.release()
+    }
+
+    private fun canStudy() = repo.isServiceEnabled && power.isInteractive && guard.isKeyguardLocked
+
+    private fun onWake() {
+        if (handledWake || !repo.isServiceEnabled) return
+        handledWake = true
+        // The lock state can lag SCREEN_ON on some phones. Cancel all attempts on sleep/unlock.
+        if (canStudy()) presentCard() else handler.postDelayed({
+            if (canStudy()) presentCard()
+        }, 350)
+    }
+
+    private fun presentCard() {
+        if (!Settings.canDrawOverlays(this) || repo.lockCompatibility) {
+            launchLockScreenOverlay(false)
+            return
+        }
+        try {
+            val dialog = StudyWindow.create(this, hide = ::clearWindow, unlock = {
+                // Start the user-requested system flow while the overlay is still visible.
+                launchLockScreenOverlay(true)
+                clearWindow()
+            })
+            floating = dialog
+            dialog.show()
+            handler.postDelayed({
+                if (floating === dialog && !dialog.presented) {
+                    clearWindow()
+                    if (canStudy()) launchLockScreenOverlay(false)
+                }
+            }, 650)
+        } catch (e: RuntimeException) {
+            Log.w("LockVocab", "Lock screen overlay unavailable", e)
+            clearWindow()
+            if (canStudy()) launchLockScreenOverlay(false)
         }
     }
 
@@ -79,12 +132,13 @@ class LockScreenService : Service() {
             startForeground(NOTIFICATION_ID, notification)
         }
         registerScreenReceiver()
-        repo.isServiceEnabled = true
+        if (canStudy()) onWake()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
 
     override fun onDestroy() {
+        clearWindow()
         super.onDestroy()
         if (isReceiverRegistered) {
             unregisterReceiver(screenReceiver)
@@ -99,24 +153,23 @@ class LockScreenService : Service() {
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_USER_PRESENT)
         }
-        ContextCompat.registerReceiver(this, screenReceiver, filter, ContextCompat.RECEIVER_EXPORTED)
+        ContextCompat.registerReceiver(this, screenReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         isReceiverRegistered = true
     }
 
-    private fun launchLockScreenOverlay(context: Context) {
-        if (LockScreenActivity.showingLock) return
-        val lockIntent = Intent(context, LockScreenActivity::class.java).apply {
-            addFlags(
-                Intent.FLAG_ACTIVITY_NEW_TASK or
-                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                    Intent.FLAG_ACTIVITY_NO_ANIMATION
-            )
-        }
+    private fun lockIntent(unlock: Boolean) = Intent(this, LockScreenActivity::class.java).apply {
+        putExtra(LockScreenActivity.UNLOCK, unlock)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or
+            Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+    }
+
+    private fun launchLockScreenOverlay(unlock: Boolean) {
         try {
-            context.startActivity(lockIntent)
-        } catch (_: Exception) {
+            startActivity(lockIntent(unlock))
+        } catch (e: RuntimeException) {
+            Log.w("LockVocab", "Lock screen activity unavailable", e)
         }
     }
 
@@ -134,17 +187,16 @@ class LockScreenService : Service() {
     }
 
     private fun buildNotification(): Notification {
-        val openMainIntent = Intent(this, MainActivity::class.java)
         val pendingIntent = PendingIntent.getActivity(
             this,
             0,
-            openMainIntent,
+            lockIntent(false),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_vocab_notif)
             .setContentTitle("LockVocab Anh - Trung đang bật")
-            .setContentText("Hiển thị từ vựng hôm nay trên màn hình khóa")
+            .setContentText("Chạm để hiện thẻ học hôm nay")
             .setOngoing(true)
             .setSilent(true)
             .setPriority(NotificationCompat.PRIORITY_MIN)

@@ -1,122 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.lockvocab.enzh.ui.FrostedPanel xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/studyGlass"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
-  <com.lockvocab.enzh.ui.TideView
-      android:layout_width="match_parent"
-      android:layout_height="match_parent"
-      android:id="@+id/tide"
-      android:importantForAccessibility="no" />
-  <LinearLayout
-      android:layout_width="match_parent"
-      android:layout_height="match_parent"
-      android:id="@+id/rootContainer"
-      android:orientation="vertical"
-      android:gravity="center_horizontal">
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="10dp">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:id="@+id/clockArea"
-        android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:paddingTop="6dp"
-        android:paddingHorizontal="14dp">
-      <TextView
-          style="@style/Copy.Strong"
-          android:id="@+id/tvLockDate"
-          android:textSize="16sp"
-          android:gravity="center" />
-      <TextView
-          style="@style/Copy.Title"
-          android:id="@+id/tvLockClock"
-          android:textSize="@dimen/clock_size"
-          android:includeFontPadding="false"
-          android:letterSpacing="-0.06"
-          android:fontFamily="@font/inter_640"
-          android:gravity="center" />
-    </LinearLayout>
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:layout_marginHorizontal="19dp"
-        android:layout_marginVertical="8dp">
-      <TextView
-          style="@style/Action"
-          android:id="@+id/btnSlowToggle"
-          android:text="1×"
-          android:layout_width="wrap_content"
-          android:minWidth="64dp"
-          android:contentDescription="Đổi tốc độ phát âm" />
-      <Space
-          android:layout_width="0dp"
-          android:layout_height="1dp"
-          android:layout_weight="1" />
-      <ImageButton
-          style="@style/Round"
-          android:id="@+id/btnNotifications"
-          android:layout_marginEnd="8dp"
-          android:contentDescription="Xem thông báo trên màn hình khóa"
-          android:src="@drawable/ic_bell" />
-      <TextView
-          style="@style/Action"
-          android:id="@+id/btnToggleMode"
-          android:text="Danh sách"
-          android:layout_width="wrap_content"
-          android:drawableStart="@drawable/ic_rows"
-          android:drawablePadding="8dp" />
+        android:gravity="center_vertical">
+        <TextView
+            style="@style/Copy.Strong"
+            android:id="@+id/tvTag"
+            android:textSize="12sp"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="6dp"
+            android:maxLines="1"
+            android:maxWidth="134dp"
+            android:ellipsize="end" />
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+        <TextView
+            style="@style/Action"
+            android:id="@+id/btnSlowToggle"
+            android:layout_width="48dp"
+            android:paddingHorizontal="0dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Đổi tốc độ phát âm" />
+        <ImageButton
+            style="@style/Round"
+            android:id="@+id/btnNotifications"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Xem thông báo trên màn hình khóa"
+            android:src="@drawable/ic_bell" />
+        <ImageButton
+            style="@style/Round"
+            android:id="@+id/btnToggleMode"
+            android:contentDescription="Danh sách"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_rows" />
     </LinearLayout>
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
-      <ScrollView
-          android:layout_width="match_parent"
-          android:layout_height="match_parent"
-          android:id="@+id/cardModeContainer"
-          android:fillViewport="true"
-          android:scrollbars="none">
-        <LinearLayout
+        <ScrollView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="18dp"
-            android:paddingVertical="4dp">
-          <com.lockvocab.enzh.ui.FrostedPanel
-              style="@style/Glass"
+            android:layout_height="match_parent"
+            android:id="@+id/cardModeContainer"
+            android:fillViewport="true"
+            android:scrollbars="vertical">
+          <LinearLayout
               android:id="@+id/vocabCard"
-              android:layout_marginBottom="0dp">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
-              <TextView
-                  style="@style/Copy.Strong"
-                  android:id="@+id/tvTag"
-                  android:textSize="12sp"
-                  android:paddingHorizontal="11dp"
-                  android:paddingVertical="5dp"
-                  android:maxLines="1"
-                  android:ellipsize="end"
-                  android:maxWidth="195dp" />
-              <Space
-                  android:layout_width="0dp"
-                  android:layout_height="1dp"
-                  android:layout_weight="1" />
-              <TextView
-                  style="@style/Copy.Label"
-                  android:id="@+id/tvProgress"
-                  android:fontFamily="@font/inter_640" />
-            </LinearLayout>
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:paddingHorizontal="4dp"
+              android:orientation="vertical"
+              android:gravity="center_vertical">
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginTop="12dp">
+                android:layout_marginTop="6dp">
               <LinearLayout
                   android:layout_width="0dp"
                   android:layout_height="wrap_content"
@@ -126,7 +75,7 @@
                 <TextView
                     style="@style/Copy.Title"
                     android:id="@+id/tvEnglish"
-                    android:textSize="30sp" />
+                    android:textSize="32sp" />
                 <TextView
                     style="@style/Copy.Label"
                     android:id="@+id/tvIpa"
@@ -144,7 +93,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginTop="12dp">
+                android:layout_marginTop="6dp">
               <LinearLayout
                   android:layout_width="0dp"
                   android:layout_height="wrap_content"
@@ -217,57 +166,55 @@
                   android:padding="14dp"
                   android:background="?attr/selectableItemBackgroundBorderless" />
             </LinearLayout>
-          </com.lockvocab.enzh.ui.FrostedPanel>
-        </LinearLayout>
-      </ScrollView>
-      <ScrollView
-          android:layout_width="match_parent"
-          android:layout_height="match_parent"
-          android:id="@+id/listModeScroll"
-          android:visibility="gone"
-          android:scrollbars="none">
-        <LinearLayout
+          </LinearLayout>
+        </ScrollView>
+        <ScrollView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:id="@+id/listContainer"
-            android:orientation="vertical"
-            android:paddingHorizontal="18dp" />
-      </ScrollView>
+            android:layout_height="match_parent"
+            android:id="@+id/listModeScroll"
+            android:visibility="gone"
+            android:scrollbars="vertical">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/listContainer"
+                android:orientation="vertical" />
+        </ScrollView>
     </FrameLayout>
+    <View style="@style/Rule" android:layout_marginVertical="6dp" />
     <LinearLayout
+        android:id="@+id/pageControls"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:id="@+id/pageControls"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:layout_marginHorizontal="22dp"
-        android:layout_marginVertical="8dp">
-      <ImageButton
-          style="@style/Round"
-          android:id="@+id/btnPrev"
-          android:src="@drawable/ic_prev"
-          android:contentDescription="Từ trước" />
-      <TextView
-          style="@style/Copy.Label"
-          android:text="Vuốt ngang để đổi từ"
-          android:textSize="13sp"
-          android:layout_width="0dp"
-          android:layout_weight="1"
-          android:gravity="center" />
-      <ImageButton
-          style="@style/Round"
-          android:id="@+id/btnNext"
-          android:src="@drawable/ic_next"
-          android:contentDescription="Từ tiếp theo" />
+        android:gravity="center_vertical">
+        <ImageButton
+            style="@style/Round"
+            android:id="@+id/btnPrev"
+            android:src="@drawable/ic_prev"
+            android:contentDescription="Từ trước" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical">
+            <TextView
+                style="@style/Copy.Label"
+                android:id="@+id/tvProgress"
+                android:fontFamily="@font/inter_640" />
+            <TextView
+                style="@style/Action"
+                android:id="@+id/btnDismissLayer"
+                android:text="Vuốt lên để mở khóa"
+                android:textSize="13sp"
+                android:paddingHorizontal="2dp"
+                android:drawableTop="@drawable/ic_up"
+                android:background="?attr/selectableItemBackground" />
+        </LinearLayout>
+        <ImageButton
+            style="@style/Round"
+            android:id="@+id/btnNext"
+            android:src="@drawable/ic_next"
+            android:contentDescription="Từ tiếp theo" />
     </LinearLayout>
-    <TextView
-        style="@style/Action"
-        android:id="@+id/btnDismissLayer"
-        android:text="Vuốt lên để mở khóa"
-        android:textSize="14sp"
-        android:drawableTop="@drawable/ic_up"
-        android:background="?attr/selectableItemBackground"
-        android:minHeight="58dp"
-        android:paddingBottom="8dp" />
-  </LinearLayout>
-</FrameLayout>
+</com.lockvocab.enzh.ui.FrostedPanel>

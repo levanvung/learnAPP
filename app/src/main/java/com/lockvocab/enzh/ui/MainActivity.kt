@@ -63,7 +63,6 @@ class MainActivity : AppCompatActivity() {
         tts = BilingualTtsHelper(this)
         repo = VocabRepository(this)
         syncManager = OnlineVocabSyncManager(repo)
-        if (repo.isServiceEnabled) LockScreenService.start(this)
 
         requestNotificationPermissionIfNeeded()
         renderOpenPacksMenu()
@@ -99,7 +98,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun study(index: Int) {
-        startActivity(Intent(this, LockScreenActivity::class.java)
+        startActivity(Intent(this, StudyPreviewActivity::class.java)
             .putExtra(LockScreenActivity.PREVIEW_INDEX, index))
     }
 
@@ -194,6 +193,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (repo.isServiceEnabled) LockScreenService.start(this)
         refreshUi()
         if (!checking) renderUpdateStatus()
         if (awaitingInstall) {
@@ -258,16 +258,44 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun openOverlaySettings() {
+        val settings = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+        runCatching { startActivity(settings) }.recoverCatching {
+            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
+        }.onFailure {
+            Toast.makeText(this, "Vào Cài đặt của máy, cho phép LockVocab hiển thị trên ứng dụng khác.",
+                Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun renderLockStatus() = with(binding) {
+        val enabled = repo.isServiceEnabled
+        val permission = Settings.canDrawOverlays(this@MainActivity)
+        allowLockOverlay.isVisible = enabled && !permission
+        lockStatus.text = when {
+            !enabled -> "Bật để học mỗi khi màn hình khóa sáng lên."
+            !permission -> "Cần quyền hiển thị trên ứng dụng khác. Chọn LockVocab trong danh sách của máy."
+            repo.lockCompatibility -> "Đang dùng chế độ tương thích. Khóa máy rồi bật màn hình để thử."
+            else -> "Khóa máy rồi bật màn hình để thử. Nếu thẻ bị ẩn, vào Cài đặt → Chế độ tương thích Vivo."
+        }
+    }
+
     private fun setupControls() {
+        binding.allowLockOverlay.setOnClickListener { openOverlaySettings() }
+        binding.compatibilityMode.isChecked = repo.lockCompatibility
+        binding.compatibilityMode.setOnCheckedChangeListener { _, enabled ->
+            repo.lockCompatibility = enabled
+            renderLockStatus()
+        }
         binding.switchLockService.setOnCheckedChangeListener { _, isChecked ->
             if (renderingControls) return@setOnCheckedChangeListener
             repo.isServiceEnabled = isChecked
+            renderLockStatus()
             if (isChecked) {
                 LockScreenService.start(this)
-                Toast.makeText(this, "Đã bật lớp từ vựng màn hình khóa!", Toast.LENGTH_SHORT).show()
+                if (!Settings.canDrawOverlays(this)) openOverlaySettings()
             } else {
                 LockScreenService.stop(this)
-                Toast.makeText(this, "Đã tắt lớp từ vựng màn hình khóa.", Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -313,13 +341,7 @@ class MainActivity : AppCompatActivity() {
             ).show()
         }
 
-        binding.btnOverlayPermission.setOnClickListener {
-            val intent = Intent(
-                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                Uri.parse("package:$packageName")
-            )
-            startActivity(intent)
-        }
+        binding.btnOverlayPermission.setOnClickListener { openOverlaySettings() }
 
         binding.btnBatteryUnrestricted.setOnClickListener {
             val pm = getSystemService(POWER_SERVICE) as PowerManager
@@ -394,6 +416,7 @@ class MainActivity : AppCompatActivity() {
     private fun refreshUi() {
         renderingControls = true
         binding.switchLockService.isChecked = repo.isServiceEnabled
+        renderLockStatus()
         binding.switchAutoSync.isChecked = repo.isAutoSyncDaily
         renderingControls = false
         if (binding.etOnlineUrl.text.isNullOrBlank() && repo.onlineSourceUrl.isNotBlank()) {

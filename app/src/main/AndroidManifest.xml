@@ -40,6 +40,11 @@
         </activity>
 
         <activity
+            android:name=".ui.StudyPreviewActivity"
+            android:exported="false"
+            android:theme="@style/Theme.LockVocab" />
+
+        <activity
             android:name=".ui.LockScreenActivity"
             android:excludeFromRecents="true"
             android:exported="false"

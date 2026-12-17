@@ -43,6 +43,10 @@ class VocabRepository(private val context: Context) {
         get() = prefs.getBoolean(KEY_SERVICE_ENABLED, false)
         set(value) = prefs.edit().putBoolean(KEY_SERVICE_ENABLED, value).apply()
 
+    var lockCompatibility: Boolean
+        get() = prefs.getBoolean("lock_compatibility", false)
+        set(value) = prefs.edit().putBoolean("lock_compatibility", value).apply()
+
     var onlineSourceUrl: String
         get() = prefs.getString(KEY_ONLINE_URL, "") ?: ""
         set(value) = prefs.edit().putString(KEY_ONLINE_URL, value.trim()).apply()
