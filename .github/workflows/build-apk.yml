@@ -1,33 +1,96 @@
-name: Build LockVocab APK (v3.1 Fixed)
-
+name: LockVocab Android
 on:
   push:
-    branches: [ main, master ]
+    branches: [master, main]
+  pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: lockvocab-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
         with:
           java-version: '17'
-          distribution: 'temurin'
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-
-      - name: Build Debug APK
-        run: gradle assembleDebug --stacktrace
-
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
+      - run: gradle testDebugUnitTest testReleaseUnitTest assembleDebug
+      - uses: actions/upload-artifact@v4
         with:
-          name: LockVocabENZH-v3.1-APK
+          name: LockVocab-preview
           path: app/build/outputs/apk/debug/app-debug.apk
+
+  release:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && github.repository == 'levanvung/learnAPP'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - id: signing
+        name: Check release configuration
+        env:
+          KEY_DATA: ${{ secrets.LOCKVOCAB_KEYSTORE_B64 }}
+          KEY_PASS: ${{ secrets.LOCKVOCAB_PASSWORD }}
+        run: |
+          if [[ -n "$KEY_DATA" && -n "$KEY_PASS" ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Signing not configured. Only the preview APK was built."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.signing.outputs.ready == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        if: steps.signing.outputs.ready == 'true'
+        with:
+          java-version: '17'
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.signing.outputs.ready == 'true'
+        with:
+          gradle-version: '8.7'
+          cache-disabled: true
+      - name: Build signed APK
+        if: steps.signing.outputs.ready == 'true'
+        env:
+          KEY_DATA: ${{ secrets.LOCKVOCAB_KEYSTORE_B64 }}
+          LOCKVOCAB_PASSWORD: ${{ secrets.LOCKVOCAB_PASSWORD }}
+          LOCKVOCAB_ALIAS: ${{ secrets.LOCKVOCAB_ALIAS || 'lockvocab' }}
+          LOCKVOCAB_KEY_PASSWORD: ${{ secrets.LOCKVOCAB_KEY_PASSWORD || secrets.LOCKVOCAB_PASSWORD }}
+          SEPARATE: ${{ vars.LOCKVOCAB_SEPARATE || 'false' }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export LOCKVOCAB_KEYSTORE="$RUNNER_TEMP/lockvocab.jks"
+          trap 'rm -f "$LOCKVOCAB_KEYSTORE"' EXIT
+          printf '%s' "$KEY_DATA" | base64 --decode > "$LOCKVOCAB_KEYSTORE"
+          unset KEY_DATA
+          code=$((100 + GITHUB_RUN_NUMBER))
+          gradle --no-daemon assembleRelease -PbuildNumber="$code" -PseparateInstall="$SEPARATE"
+          cp app/build/outputs/apk/release/app-release.apk "LockVocab-4.0.$code.apk"
+          echo "VERSION=4.0.$code" >> "$GITHUB_ENV"
+      - name: Publish only the current default branch tip
+        if: steps.signing.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tip=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq '.sha')
+          if [[ "$tip" != "$GITHUB_SHA" ]]; then exit 0; fi
+          if gh release view "v$VERSION" >/dev/null 2>&1; then exit 0; fi
+          gh release create "v$VERSION" "LockVocab-$VERSION.apk" --title "LockVocab $VERSION" \
+            --target "$GITHUB_SHA" --latest --notes "Android · $GITHUB_SHA"

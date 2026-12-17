@@ -1,344 +1,503 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/bg_dark"
-    android:fillViewport="true"
-    android:fitsSystemWindows="true">
-
-    <LinearLayout
+    android:layout_height="match_parent">
+  <com.lockvocab.enzh.ui.TideView
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:id="@+id/tide"
+      android:importantForAccessibility="no" />
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:id="@+id/rootContainer"
+      android:orientation="vertical"
+      android:gravity="center_horizontal">
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="LockVocab Anh - Trung (v3.1)"
-            android:textColor="@color/text_primary"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvStats"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Kho từ: 30 • Đã học: 5"
-            android:textColor="@color/accent_cyan"
-            android:textSize="13sp" />
-
+        android:layout_height="0dp"
+        android:layout_weight="1">
+      <ScrollView
+          android:layout_width="match_parent"
+          android:layout_height="match_parent"
+          android:id="@+id/todayTab"
+          android:scrollbars="none"
+          android:clipToPadding="false">
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:background="@drawable/bg_glass_card"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="16dp">
-
-            <LinearLayout
+            android:orientation="vertical"
+            android:paddingHorizontal="18dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="6dp">
+          <TextView
+              style="@style/Copy.Label"
+              android:id="@+id/todayDate"
+              android:layout_marginTop="8dp"
+              android:layout_marginStart="4dp"
+              android:fontFamily="@font/inter_640" />
+          <LinearLayout
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:orientation="horizontal"
+              android:gravity="center_vertical"
+              android:layout_marginBottom="14dp">
+            <TextView
+                style="@style/Copy.Title"
+                android:text="Hôm nay"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Hiển thị trên màn hình khóa"
-                    android:textColor="@color/text_primary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Ghim từ mới 24h, tự động ôn tập ngẫu nhiên các ngày sau"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
-            </LinearLayout>
-
-            <com.google.android.material.switchmaterial.SwitchMaterial
-                android:id="@+id/switchLockService"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/btnPreviewLockScreen"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
-                android:layout_weight="1"
-                android:text="Xem thử Layer" />
-
-            <Button
+                android:layout_marginStart="3dp" />
+            <ImageButton
+                style="@style/Round"
                 android:id="@+id/btnAddWord"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1"
-                android:text="+ Thêm / Tra từ" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_glass_card"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="🎯 Bộ từ đang hiển thị trên màn hình khóa"
-                android:textColor="@color/accent_cyan"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-            <Spinner
-                android:id="@+id/spinnerPackFilter"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:background="#26FFFFFF"
-                android:padding="8dp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_glass_card"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="📚 Kho Gói Từ Vựng Mở (Tải trực tiếp 1 chạm)"
-                android:textColor="@color/accent_emerald"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:layout_marginBottom="10dp"
-                android:text="Tải thẳng từ kho mở GitHub (HSK 2.0/3.0 &amp; Oxford 3000/5000). App tự sinh Pinyin offline và tự bổ sung IPA + nghĩa Việt cho các từ hôm nay."
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
-
-            <LinearLayout
-                android:id="@+id/openPacksContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
-
-            <TextView
-                android:id="@+id/tvSyncStatus"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="Trạng thái: Chưa tải gói online"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_glass_card"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="🔗 Đồng bộ thêm từ Google Sheets / JSON riêng"
-                android:textColor="@color/text_primary"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-            <EditText
-                android:id="@+id/etOnlineUrl"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:hint="https://docs.google.com/spreadsheets/d/..."
-                android:inputType="textUri"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_secondary"
-                android:textSize="13sp" />
-
+                android:src="@drawable/ic_plus"
+                android:contentDescription="Thêm từ mới" />
+          </LinearLayout>
+          <com.lockvocab.enzh.ui.FrostedPanel
+              style="@style/Glass">
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+              <TextView
+                  style="@style/Copy.Strong"
+                  android:text="Bài học trong ngày"
+                  android:textSize="18sp"
+                  android:layout_width="0dp"
+                  android:layout_weight="1" />
+              <TextView
+                  style="@style/Copy.Strong"
+                  android:text="EN  ·  中文"
+                  android:textSize="12sp"
+                  android:textColor="@color/accent_cyan" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
-
+                android:layout_marginVertical="18dp">
+              <LinearLayout
+                  android:layout_width="0dp"
+                  android:layout_height="wrap_content"
+                  android:orientation="vertical"
+                  android:layout_weight="1"
+                  android:gravity="center">
                 <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Tự động đồng bộ ngầm mỗi ngày"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
-
-                <com.google.android.material.switchmaterial.SwitchMaterial
-                    android:id="@+id/switchAutoSync"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                    style="@style/Copy.Title"
+                    android:id="@+id/todayCount"
+                    android:textSize="31sp" />
+                <TextView
+                    style="@style/Copy.Label"
+                    android:text="Từ mới" />
+              </LinearLayout>
+              <View
+                  android:layout_width="1dp"
+                  android:layout_height="36dp"
+                  android:background="@color/line" />
+              <LinearLayout
+                  android:layout_width="0dp"
+                  android:layout_height="wrap_content"
+                  android:orientation="vertical"
+                  android:layout_weight="1"
+                  android:gravity="center">
+                <TextView
+                    style="@style/Copy.Title"
+                    android:id="@+id/reviewCount"
+                    android:textSize="31sp" />
+                <TextView
+                    style="@style/Copy.Label"
+                    android:text="Ôn lại" />
+              </LinearLayout>
+              <View
+                  android:layout_width="1dp"
+                  android:layout_height="36dp"
+                  android:background="@color/line" />
+              <LinearLayout
+                  android:layout_width="0dp"
+                  android:layout_height="wrap_content"
+                  android:orientation="vertical"
+                  android:layout_weight="1"
+                  android:gravity="center">
+                <TextView
+                    style="@style/Copy.Title"
+                    android:id="@+id/seenCount"
+                    android:textSize="31sp" />
+                <TextView
+                    style="@style/Copy.Label"
+                    android:text="Đã gặp" />
+              </LinearLayout>
             </LinearLayout>
-
-            <Button
+            <TextView
+                style="@style/Action.Primary"
+                android:id="@+id/btnPreviewLockScreen"
+                android:text="Bắt đầu học" />
+          </com.lockvocab.enzh.ui.FrostedPanel>
+          <com.lockvocab.enzh.ui.FrostedPanel
+              style="@style/Glass"
+              android:paddingVertical="10dp">
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/switchLockService"
+                android:text="Học trên màn hình khóa"
+                android:minHeight="48dp"
+                android:fontFamily="@font/inter_640"
+                android:textSize="16sp"
+                android:textColor="#FFFFFF"
+                android:paddingVertical="4dp" />
+          </com.lockvocab.enzh.ui.FrostedPanel>
+          <LinearLayout
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:orientation="horizontal"
+              android:gravity="center_vertical"
+              android:layout_marginHorizontal="4dp"
+              android:layout_marginVertical="7dp">
+            <TextView
+                style="@style/Copy.Strong"
+                android:text="Danh sách hôm nay"
+                android:textSize="20sp"
+                android:layout_width="0dp"
+                android:layout_weight="1" />
+            <TextView
+                style="@style/Copy.Label"
+                android:id="@+id/tvCount" />
+          </LinearLayout>
+          <LinearLayout
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:id="@+id/todayRows"
+              android:orientation="vertical" />
+        </LinearLayout>
+      </ScrollView>
+      <ScrollView
+          android:layout_width="match_parent"
+          android:layout_height="match_parent"
+          android:id="@+id/libraryTab"
+          android:visibility="gone"
+          android:scrollbars="none"
+          android:clipToPadding="false">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="18dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="6dp">
+          <TextView
+              style="@style/Copy.Title"
+              android:text="Kho từ"
+              android:layout_marginVertical="10dp" />
+          <com.lockvocab.enzh.ui.FrostedPanel
+              style="@style/Glass">
+            <TextView
+                style="@style/Copy.Strong"
+                android:id="@+id/tvStats"
+                android:textSize="15sp" />
+            <View
+                style="@style/Rule" />
+            <TextView
+                style="@style/Copy.Label"
+                android:text="Bộ từ đang học" />
+            <Spinner
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/spinnerPackFilter"
+                android:minHeight="48dp"
+                android:popupBackground="#17274D" />
+            <TextView
+                style="@style/Action.Primary"
+                android:id="@+id/addFromLibrary"
+                android:text="Thêm từ mới"
+                android:layout_marginTop="6dp" />
+          </com.lockvocab.enzh.ui.FrostedPanel>
+          <com.lockvocab.enzh.ui.FrostedPanel
+              style="@style/Glass">
+            <TextView
+                style="@style/Copy.Strong"
+                android:text="Nguồn của bạn"
+                android:textSize="19sp"
+                android:layout_marginBottom="8dp" />
+            <TextView
+                style="@style/Copy.Label"
+                android:text="Dán liên kết Google Sheets, CSV hoặc JSON." />
+            <EditText
+                style="@style/Field"
+                android:id="@+id/etOnlineUrl"
+                android:inputType="textUri"
+                android:hint="https://…"
+                android:maxLines="2" />
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/switchAutoSync"
+                android:text="Tự đồng bộ từ vựng"
+                android:minHeight="48dp"
+                android:fontFamily="@font/inter_640"
+                android:textSize="16sp"
+                android:textColor="#FFFFFF"
+                android:paddingVertical="4dp" />
+            <TextView
+                style="@style/Copy.Label"
+                android:id="@+id/tvSyncStatus"
+                android:layout_marginBottom="12dp" />
+            <TextView
+                style="@style/Action"
                 android:id="@+id/btnSyncOnline"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Đồng bộ Link (Google Sheets / JSON)" />
+                android:text="Đồng bộ ngay" />
+          </com.lockvocab.enzh.ui.FrostedPanel>
+          <TextView
+              style="@style/Copy.Strong"
+              android:text="Gói từ có sẵn"
+              android:textSize="19sp"
+              android:layout_marginBottom="8dp" />
+          <LinearLayout
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:id="@+id/openPacksContainer"
+              android:orientation="vertical" />
         </LinearLayout>
-
+      </ScrollView>
+      <ScrollView
+          android:layout_width="match_parent"
+          android:layout_height="match_parent"
+          android:id="@+id/settingsTab"
+          android:visibility="gone"
+          android:scrollbars="none"
+          android:clipToPadding="false">
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_glass_card"
             android:orientation="vertical"
-            android:padding="16dp">
-
+            android:paddingHorizontal="18dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="6dp">
+          <TextView
+              style="@style/Copy.Title"
+              android:text="Cài đặt"
+              android:layout_marginVertical="10dp" />
+          <com.lockvocab.enzh.ui.FrostedPanel
+              style="@style/Glass">
             <TextView
-                android:layout_width="wrap_content"
+                style="@style/Copy.Strong"
+                android:text="Mục tiêu mỗi ngày"
+                android:textSize="19sp"
+                android:layout_marginBottom="8dp" />
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Thiết lập bắt buộc cho Vivo (Funtouch / OriginOS)"
-                android:textColor="@color/accent_amber"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-            <Button
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+              <TextView
+                  style="@style/Copy"
+                  android:text="Từ mới"
+                  android:layout_width="0dp"
+                  android:layout_weight="1" />
+              <LinearLayout
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:layout_marginVertical="4dp"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal"
+                  android:background="@drawable/bg_pack_row">
+                <TextView
+                    style="@style/Action"
+                    android:id="@+id/lessNew"
+                    android:layout_width="48dp"
+                    android:text="−"
+                    android:textSize="21sp"
+                    android:paddingHorizontal="2dp"
+                    android:contentDescription="Giảm từ mới"
+                    android:background="?attr/selectableItemBackgroundBorderless" />
+                <TextView
+                    style="@style/Copy.Strong"
+                    android:id="@+id/dailyNewCount"
+                    android:minWidth="36dp"
+                    android:gravity="center" />
+                <TextView
+                    style="@style/Action"
+                    android:id="@+id/moreNew"
+                    android:layout_width="48dp"
+                    android:text="+"
+                    android:textSize="21sp"
+                    android:paddingHorizontal="2dp"
+                    android:contentDescription="Tăng từ mới"
+                    android:background="?attr/selectableItemBackgroundBorderless" />
+              </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+              <TextView
+                  style="@style/Copy"
+                  android:text="Từ ôn lại"
+                  android:layout_width="0dp"
+                  android:layout_weight="1" />
+              <LinearLayout
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:layout_marginVertical="4dp"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal"
+                  android:background="@drawable/bg_pack_row">
+                <TextView
+                    style="@style/Action"
+                    android:id="@+id/lessReview"
+                    android:layout_width="48dp"
+                    android:text="−"
+                    android:textSize="21sp"
+                    android:paddingHorizontal="2dp"
+                    android:contentDescription="Giảm từ ôn lại"
+                    android:background="?attr/selectableItemBackgroundBorderless" />
+                <TextView
+                    style="@style/Copy.Strong"
+                    android:id="@+id/dailyReviewCount"
+                    android:minWidth="36dp"
+                    android:gravity="center" />
+                <TextView
+                    style="@style/Action"
+                    android:id="@+id/moreReview"
+                    android:layout_width="48dp"
+                    android:text="+"
+                    android:textSize="21sp"
+                    android:paddingHorizontal="2dp"
+                    android:contentDescription="Tăng từ ôn lại"
+                    android:background="?attr/selectableItemBackgroundBorderless" />
+              </LinearLayout>
+            </LinearLayout>
+            <TextView
+                style="@style/Action.Primary"
+                android:id="@+id/btnSaveQuota"
+                android:text="Lưu mục tiêu"
+                android:layout_marginTop="14dp" />
+          </com.lockvocab.enzh.ui.FrostedPanel>
+          <com.lockvocab.enzh.ui.FrostedPanel
+              style="@style/Glass">
+            <TextView
+                style="@style/Copy.Strong"
+                android:text="Màn hình khóa"
+                android:textSize="19sp"
+                android:layout_marginBottom="8dp" />
+            <TextView
+                style="@style/Copy.Label"
+                android:text="Vuốt lên để mở khóa. Kéo từ đồng hồ xuống để xem thông báo trên màn hình khóa của máy." />
+            <TextView
+                style="@style/Action"
                 android:id="@+id/btnVivoPermissions"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="1. Bật 'Hiển thị màn hình khóa' &amp; 'Chạy nền'" />
-
-            <Button
+                android:text="Quyền ứng dụng trên Vivo"
+                android:layout_marginTop="10dp" />
+            <TextView
+                style="@style/Action"
                 android:id="@+id/btnOverlayPermission"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="2. Cấp quyền hiển thị trên ứng dụng khác" />
-
-            <Button
+                android:text="Hiển thị trên ứng dụng khác"
+                android:layout_marginTop="10dp" />
+            <TextView
+                style="@style/Action"
                 android:id="@+id/btnBatteryUnrestricted"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="3. Tắt tối ưu pin (Không hạn chế nền)" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_glass_card"
-            android:orientation="vertical"
-            android:padding="16dp">
-
+                android:text="Cho phép chạy nền"
+                android:layout_marginTop="10dp" />
+          </com.lockvocab.enzh.ui.FrostedPanel>
+          <com.lockvocab.enzh.ui.FrostedPanel
+              style="@style/Glass">
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Cấu hình số từ mỗi ngày"
-                android:textColor="@color/text_primary"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="horizontal">
-
-                <EditText
-                    android:id="@+id/etDailyNewCount"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
-                    android:layout_weight="1"
-                    android:hint="Từ mới/ngày (VD: 5)"
-                    android:inputType="number"
-                    android:textColor="@color/text_primary"
-                    android:textColorHint="@color/text_secondary" />
-
-                <EditText
-                    android:id="@+id/etDailyReviewCount"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:hint="Từ ôn tập/ngày (VD: 4)"
-                    android:inputType="number"
-                    android:textColor="@color/text_primary"
-                    android:textColorHint="@color/text_secondary" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/btnSaveQuota"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1"
-                    android:text="Lưu cấu hình" />
-
-                <Button
-                    android:id="@+id/btnSimulateNextDay"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
-                    android:text="Test qua ngày mới" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_glass_card"
-            android:orientation="vertical"
-            android:padding="16dp">
-
+                style="@style/Copy.Strong"
+                android:text="Cập nhật ứng dụng"
+                android:textSize="19sp"
+                android:layout_marginBottom="8dp" />
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Danh sách đang hiển thị hôm nay"
-                android:textColor="@color/text_primary"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvTodaySummary"
+                style="@style/Copy.Label"
+                android:id="@+id/appVersion" />
+            <com.google.android.material.switchmaterial.SwitchMaterial
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:id="@+id/autoUpdate"
+                android:text="Tự động cập nhật"
+                android:minHeight="48dp"
+                android:fontFamily="@font/inter_640"
+                android:textSize="16sp"
+                android:textColor="#FFFFFF"
+                android:paddingVertical="4dp" />
+            <TextView
+                style="@style/Copy.Label"
+                android:id="@+id/updateStatus"
+                android:layout_marginBottom="10dp" />
+            <TextView
+                style="@style/Action"
+                android:id="@+id/checkUpdate"
+                android:text="Kiểm tra phiên bản" />
+            <TextView
+                style="@style/Action.Primary"
+                android:id="@+id/installUpdate"
+                android:text="Cài bản mới"
                 android:layout_marginTop="8dp"
-                android:lineSpacingExtra="4dp"
-                android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
+                android:visibility="gone" />
+          </com.lockvocab.enzh.ui.FrostedPanel>
+          <com.lockvocab.enzh.ui.FrostedPanel
+              style="@style/Glass">
+            <TextView
+                style="@style/Copy.Strong"
+                android:text="Luyện tập thêm"
+                android:textSize="19sp"
+                android:layout_marginBottom="8dp" />
+            <TextView
+                style="@style/Copy.Label"
+                android:text="Thay bộ từ hôm nay và đưa từ cũ vào nhóm ôn tập." />
+            <TextView
+                style="@style/Action"
+                android:id="@+id/btnSimulateNextDay"
+                android:text="Chuyển sang bộ từ tiếp theo"
+                android:layout_marginTop="10dp" />
+          </com.lockvocab.enzh.ui.FrostedPanel>
         </LinearLayout>
-
-    </LinearLayout>
-</ScrollView>
+      </ScrollView>
+    </FrameLayout>
+    <com.lockvocab.enzh.ui.FrostedPanel
+        style="@style/Glass"
+        android:padding="6dp"
+        android:layout_marginHorizontal="18dp"
+        android:layout_marginBottom="8dp"
+        android:orientation="horizontal">
+      <TextView
+          style="@style/Action"
+          android:id="@+id/navToday"
+          android:text="Hôm nay"
+          android:textSize="12sp"
+          android:layout_width="0dp"
+          android:layout_weight="1"
+          android:paddingHorizontal="2dp"
+          android:paddingVertical="6dp"
+          android:drawableTop="@drawable/ic_book"
+          android:drawablePadding="3dp"
+          android:background="@drawable/bg_tab" />
+      <TextView
+          style="@style/Action"
+          android:id="@+id/navLibrary"
+          android:text="Kho từ"
+          android:textSize="12sp"
+          android:layout_width="0dp"
+          android:layout_weight="1"
+          android:paddingHorizontal="2dp"
+          android:paddingVertical="6dp"
+          android:drawableTop="@drawable/ic_cards"
+          android:drawablePadding="3dp"
+          android:background="@drawable/bg_tab" />
+      <TextView
+          style="@style/Action"
+          android:id="@+id/navSettings"
+          android:text="Cài đặt"
+          android:textSize="12sp"
+          android:layout_width="0dp"
+          android:layout_weight="1"
+          android:paddingHorizontal="2dp"
+          android:paddingVertical="6dp"
+          android:drawableTop="@drawable/ic_settings"
+          android:drawablePadding="3dp"
+          android:background="@drawable/bg_tab" />
+    </com.lockvocab.enzh.ui.FrostedPanel>
+  </LinearLayout>
+</FrameLayout>
