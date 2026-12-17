@@ -3,6 +3,10 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val buildNumber = providers.gradleProperty("buildNumber").orNull?.toInt() ?: 5
+val releaseKey = System.getenv("LOCKVOCAB_KEYSTORE")
+val separateInstall = providers.gradleProperty("separateInstall").orNull == "true"
+
 android {
     namespace = "com.lockvocab.enzh"
     compileSdk = 35
@@ -11,39 +15,48 @@ android {
         applicationId = "com.lockvocab.enzh"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "3.1.0"
+        versionCode = buildNumber
+        versionName = "4.0.$buildNumber"
     }
-
-    buildTypes {
-        release {
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+    signingConfigs {
+        if (releaseKey != null) {
+            create("distribution") {
+                storeFile = file(releaseKey)
+                storePassword = System.getenv("LOCKVOCAB_PASSWORD")
+                keyAlias = System.getenv("LOCKVOCAB_ALIAS") ?: "lockvocab"
+                keyPassword = System.getenv("LOCKVOCAB_KEY_PASSWORD") ?: storePassword
+            }
         }
     }
-
+    buildTypes {
+        debug {
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = "-preview"
+        }
+        release {
+            if (separateInstall) applicationIdSuffix = ".glass"
+            if (releaseKey != null) signingConfig = signingConfigs.getByName("distribution")
+            isMinifyEnabled = false
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
+    kotlinOptions { jvmTarget = "17" }
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
+    testOptions.unitTests.isIncludeAndroidResources = true
 }
 
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
-    implementation("androidx.constraintlayout:constraintlayout:2.1.4")
-    implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("com.google.code.gson:gson:2.11.0")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
 }

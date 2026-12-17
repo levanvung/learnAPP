@@ -105,6 +105,7 @@ class LockScreenService : Service() {
     }
 
     private fun launchLockScreenOverlay(context: Context) {
+        if (LockScreenActivity.showingLock) return
         val lockIntent = Intent(context, LockScreenActivity::class.java).apply {
             addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK or
